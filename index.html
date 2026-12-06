@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokeSurvivor.io - Hardcore Multi-Weapon Boss Survival</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; min-height: 100vh; background: #0a0f1e;
+    display: flex; justify-content: center; align-items: center;
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+  }
+  .game-wrapper {
+    background: #1a1f2e; padding: 20px; border-radius: 32px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+  canvas {
+    display: block; margin: 0 auto; border-radius: 24px;
+    box-shadow: inset 0 0 20px #00000055, 0 0 30px #3b4b7a55;
+    cursor: crosshair; background: #121724;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .controls {
+    display: flex; gap: 12px; margin-top: 16px;
+    flex-wrap: wrap; justify-content: center; align-items: center;
+  }
+  .panel {
+    display: flex; gap: 8px; align-items: center;
+    background: #0d1220; padding: 8px 14px;
+    border-radius: 60px; border: 1px solid #3a4a6a;
+  }
+  .panel label { color: #b8c7e0; font-size: 13px; font-weight: 500; }
+  select, input[type="range"] {
+    background: #1a2a4a; color: #d0e0ff; border: 1px solid #5a7aa0;
+    padding: 5px 10px; border-radius: 40px; font-size: 12px;
+    font-weight: 600; cursor: pointer; outline: none;
+  }
+  input[type="range"] { width: 80px; padding: 0; }
+  .upload-area input { display: none; }
+  .upload-btn {
+    background: #2a3a5a; color: white; padding: 5px 14px;
+    border-radius: 40px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: 0.2s; border: 1px solid #5a7aa0;
+  }
+  .upload-btn:hover { background: #3f5a7a; }
+  .stats {
+    display: flex; gap: 18px; color: #d0e0ff; font-size: 14px;
+    font-weight: 600; background: #0d1220; padding: 8px 20px;
+    border-radius: 60px; border: 1px solid #3a4a6a;
+  }
+  .stats span { color: #ffd966; margin-left: 5px; }
+  button {
+    background: #4f7eb3; border: none; color: white;
+    padding: 7px 20px; border-radius: 40px; font-weight: 700;
+    cursor: pointer; transition: 0.2s; font-size: 13px;
+    border-bottom: 3px solid #2d4a6a;
+  }
+  button:hover { background: #6a9bd0; transform: translateY(-1px); }
+  button:active { transform: translateY(2px); border-bottom-width: 1px; }
+  .legend {
+    color: #7f8fa0; font-size: 11px; text-align: center; margin-top: 8px;
+  }
+  /* Settings Modal */
+  .modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8); display: none;
+    justify-content: center; align-items: center; z-index: 100;
+  }
+  .modal.active { display: flex; }
+  .modal-box {
+    background: #1e2a40; border: 3px solid #4f7eb3;
+    border-radius: 24px; padding: 24px 28px; max-width: 520px; width: 92%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal-box h2 {
+    color: #ffd966; text-align: center; margin: 0 0 18px 0;
+    font-size: 22px; text-transform: uppercase; letter-spacing: 2px;
+  }
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid #2a3a5a;
+    color: #c0d0e8; font-size: 14px;
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row input[type="range"] { width: 140px; }
+  .setting-row select { width: 150px; }
+  .close-btn {
+    display: block; margin: 20px auto 0;
+    background: #4f7eb3; padding: 8px 36px;
+  }
+  /* Upgrade Modal */
+  .upgrade-options { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .upgrade-card {
+    background: #0d1220; border: 2px solid #3a4a6a; border-radius: 16px;
+    padding: 14px; width: 170px; cursor: pointer; transition: 0.2s;
+    text-align: center;
+  }
+  .upgrade-card:hover {
+    border-color: #ffd966; transform: scale(1.04);
+    box-shadow: 0 0 20px rgba(255,217,102,0.3);
+  }
+  .upgrade-card .icon { font-size: 32px; margin-bottom: 6px; }
+  .upgrade-card .name { color: #fff; font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .upgrade-card .desc { color: #8fa0b8; font-size: 10px; line-height: 1.3; }
+  .upgrade-card .level { color: #ffd966; font-size: 11px; margin-top: 5px; font-weight: 600; }
+  .upgrade-card.passive { border-color: #6a8aba; }
+  .upgrade-card.passive:hover { border-color: #8abaff; }
+  .upgrade-card.weapon { border-color: #c9a84c; }
+  .upgrade-card.weapon:hover { border-color: #ffd966; }
+  .weapon-list {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+    justify-content: center;
+  }
+  .weapon-badge {
+    background: #1a2a4a; border: 1px solid #5a7aa0; border-radius: 30px;
+    padding: 4px 12px; font-size: 11px; color: #d0e0ff;
+  }
+  .danger-badge {
+    background: #4a1a1a; border-color: #aa4444; color: #ff8888;
+  }
+</style>
+</head>
+<body>
+<div class="game-wrapper">
+  <canvas id="gameCanvas" width="1000" height="700"></canvas>
+  <div class="controls">
+    <div class="panel">
+      <label>🌍</label>
+      <select id="bgSelect">
+        <option value="plain">Plain</option>
+        <option value="classroom">Classroom</option>
+        <option value="airport">Airport</option>
+        <option value="city">City</option>
+        <option value="underground">Underground</option>
+        <option value="grass">Grass</option>
+        <option value="snow">Snow</option>
+        <option value="desert">Desert</option>
+      </select>
+    </div>
+    <div class="panel upload-area">
+      <label>🖼️</label>
+      <label class="upload-btn" for="avatarUpload">Avatar</label>
+      <input type="file" id="avatarUpload" accept="image/*">
+    </div>
+    <div class="stats">
+      <div>❤️ <span id="hpDisplay">100</span></div>
+      <div>⚔️ <span id="weaponCountDisplay">1</span></div>
+      <div>⏱️ <span id="timeDisplay">0.0</span>s</div>
+      <div>✨ <span id="levelDisplay">1</span></div>
+    </div>
+    <button id="settingsBtn">⚙️ Settings</button>
+    <button id="restartBtn">New Run</button>
+  </div>
+  <div class="legend">WASD / Arrows to Move · Survive · Bosses are HARDER now: elites, ranged attacks, scaling damage</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <h2>⚙️ Settings</h2>
+    <div class="setting-row">
+      <span>Master Volume</span>
+      <input type="range" id="volSlider" min="0" max="100" value="50">
+    </div>
+    <div class="setting-row">
+      <span>Screen Shake</span>
+      <input type="range" id="shakeSlider" min="0" max="100" value="60">
+    </div>
+    <div class="setting-row">
+      <span>Boss Size Multiplier</span>
+      <input type="range" id="bossSizeSlider" min="100" max="200" value="140">
+    </div>
+    <div class="setting-row">
+      <span>Show Damage Numbers</span>
+      <input type="range" id="dmgNumSlider" min="0" max="1" value="1">
+    </div>
+    <div class="setting-row">
+      <span>Difficulty</span>
+      <select id="difficultySelect">
+        <option value="normal">Normal</option>
+        <option value="hard" selected>Hard</option>
+        <option value="insane">Insane</option>
+      </select>
+    </div>
+    <button class="close-btn" id="closeSettings">Close</button>
+  </div>
+</div>
+
+<!-- Upgrade Modal -->
+<div class="modal" id="upgradeModal">
+  <div class="modal-box">
+    <h2>⬆️ LEVEL UP!</h2>
+    <div class="upgrade-options" id="upgradeOptions"></div>
+    <div class="weapon-list" id="weaponListDisplay"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const hpSpan = document.getElementById('hpDisplay');
+  const weaponCountSpan = document.getElementById('weaponCountDisplay');
+  const timeSpan = document.getElementById('timeDisplay');
+  const levelSpan = document.getElementById('levelDisplay');
+  const avatarUpload = document.getElementById('avatarUpload');
+  const restartBtn = document.getElementById('restartBtn');
+  const bgSelect = document.getElementById('bgSelect');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsModal = document.getElementById('settingsModal');
+  const closeSettings = document.getElementById('closeSettings');
+  const upgradeModal = document.getElementById('upgradeModal');
+  const upgradeOptions = document.getElementById('upgradeOptions');
+  const weaponListDisplay = document.getElementById('weaponListDisplay');
+
+  // Settings (default to Hard for challenge)
+  let settings = {
+    volume: 50, shake: 60, bossSizeMult: 140, showDmg: true, difficulty: 'hard'
+  };
+
+  // ---------- BACKGROUNDS ----------
+  const BG_THEMES = {
+    plain: { sky: '#87CEEB', ground: '#8FBC8F', accent: '#6B8E6B', detail: '#A0D0A0' },
+    classroom: { sky: '#E8DCC8', ground: '#8B7355', accent: '#5C4033', detail: '#C4A882' },
+    airport: { sky: '#FFB347', ground: '#696969', accent: '#4A4A4A', detail: '#808080' },
+    city: { sky: '#1a1a2e', ground: '#2d2d44', accent: '#0f0f1a', detail: '#3d3d5c' },
+    underground: { sky: '#1a1a1a', ground: '#2d1f1f', accent: '#0d0d0d', detail: '#3a2a2a' },
+    grass: { sky: '#7CCD7C', ground: '#3CB371', accent: '#2E8B57', detail: '#5FBF5F' },
+    snow: { sky: '#E0F0FF', ground: '#F0F8FF', accent: '#C0D8E8', detail: '#FFFFFF' },
+    desert: { sky: '#FFD700', ground: '#EDC9AF', accent: '#D2A679', detail: '#F5DEB3' }
+  };
+  let currentBg = 'plain';
+  bgSelect.addEventListener('change', (e) => { currentBg = e.target.value; });
+
+  // ---------- GAME STATE ----------
+  let gameActive = false;
+  let pausedForUpgrade = false;
+  let player = {
+    x: canvas.width/2, y: canvas.height/2, radius: 22,
+    hp: 100, maxHp: 100, speed: 4.2,
+    playerLevel: 1, exp: 0, expToNext: 12,
+    avatarImg: null, invincible: 0,
+    weapons: [
+      { type: 'kunai', stars: 1, cooldown: 0, attackInterval: 40 }
+    ],
+    passiveSpeed: 0, passiveHp: 0, passiveDamage: 0,
+    passiveCooldown: 0, passivePickup: 0
+  };
+
+  let enemies = [];
+  let projectiles = [];      // player projectiles
+  let enemyProjectiles = []; // boss ranged attacks
+  let bossSpawnTimer = 60;
+  let bossSpawnInterval = 360;
+  let gameTime = 0;
+  let frameCounter = 0;
+  let screenShake = 0;
+  let damageNumbers = [];    // floating damage text
+
+  // ---------- WEAPON DEFINITIONS ----------
+  const WEAPON_DEFS = {
+    kunai: { name: 'Kunai', icon: '🗡️', desc: 'Auto-targets nearest enemy. Reliable single-target DPS.', color: '#ffaa44', baseDmg: 6, speed: 7, pierce: 0 },
+    shotgun: { name: 'Shotgun', icon: '🔫', desc: 'Fires a spread of pellets. Great for crowds.', color: '#ffcc66', baseDmg: 5, speed: 7, pierce: 0 },
+    boomerang: { name: 'Boomerang', icon: '🪃', desc: 'Pierces through enemies and returns.', color: '#66ccff', baseDmg: 8, speed: 5.6, pierce: 3 },
+    laser: { name: 'Laser', icon: '🔴', desc: 'Fast piercing beam. High DPS at range.', color: '#ff4466', baseDmg: 7, speed: 10, pierce: 2 },
+    orbit: { name: 'Orbit', icon: '🌀', desc: 'Orbiting orbs damage nearby enemies continuously.', color: '#aa88ff', baseDmg: 4, speed: 0, pierce: 99 },
+    sticky: { name: 'Sticky Syrup', icon: '🍯', desc: 'Drops slowing puddles on the ground.', color: '#eebb44', baseDmg: 3, speed: 0, pierce: 99 }
+  };
+
+  const PASSIVES = {
+    speed: { name: 'Swift Boots', icon: '👢', desc: '+10% move speed.', max: 5 },
+    hp: { name: 'Vitality', icon: '❤️', desc: '+15 max HP.', max: 5 },
+    damage: { name: 'Power', icon: '💪', desc: '+12% damage.', max: 5 },
+    cooldown: { name: 'Haste', icon: '⏳', desc: '-8% attack cooldown.', max: 5 },
+    pickup: { name: 'Magnet', icon: '🧲', desc: '+20% pickup range.', max: 5 }
+  };
+
+  // ---------- BOSS LIST (harder base stats) ----------
+  const BOSS_LIST = [
+    { name: 'Aprameya', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537492/d8240f7d-f70a-4ddc-bdbf-1273a62adaba_removalai_preview.png', hp: 45, speed: 1.2, damage: 12, tier: 1, size: 1.0 },
+    { name: 'Kingston', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537469/cd0a1460-79b0-4115-b8e4-8682daca0602_removalai_preview.png', hp: 55, speed: 1.3, damage: 13, tier: 1, size: 1.0 },
+    { name: 'Bunomo', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537503/008be158-4c64-4e0b-b84c-69213386f4eb_removalai_preview.png', hp: 70, speed: 1.2, damage: 14, tier: 2, size: 1.05 },
+    { name: 'Griffen', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537360/67b92316-a2eb-4abd-8332-921fdd3bd9ab_removalai_preview.png', hp: 80, speed: 1.4, damage: 15, tier: 2, size: 1.05 },
+    { name: 'Julie Yick', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537397/b696fa36-db69-4e35-8b10-c3f8ef8464b6_removalai_preview.png', hp: 95, speed: 1.3, damage: 16, tier: 2, size: 1.1 },
+    { name: 'Jimbob', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537452/7140fbee-484c-4575-a894-06ac492e1cbc_removalai_preview.png', hp: 110, speed: 1.2, damage: 18, tier: 3, size: 1.1 },
+    { name: 'Steingart', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537522/e319d78d-2bd2-433b-8218-ba1a59d3f3a7_removalai_preview.png', hp: 130, speed: 1.2, damage: 20, tier: 3, size: 1.15,
+      evolvedImage: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537901/0921ce38-f0dc-4b57-b5cb-0f184113d75a_removalai_preview.png',
+      evolvedName: 'Steingart Evolved', evolvedHp: 220, evolvedDamage: 28, evolvedSize: 1.25 },
+    { name: 'Morril', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537472/59cba02c-d7ca-4691-8f6d-53b1c7dade9f_removalai_preview.png', hp: 150, speed: 1.1, damage: 22, tier: 4, size: 1.2,
+      evolvedImage: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537375/e3dcc2f1-a22e-460b-ab4c-c37f45268a4b_removalai_preview.png',
+      evolvedName: 'Morril Evolved', evolvedHp: 260, evolvedDamage: 32, evolvedSize: 1.3,
+      evolved2Image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537331/60bb6198-7e20-478d-9721-5623920a2310_removalai_preview.png',
+      evolved2Name: 'Morril Ultimate', evolved2Hp: 400, evolved2Damage: 42, evolved2Size: 1.4 },
+    { name: 'Bartel', image: 'https://res.cloudinary.com/brhkaaim/image/upload/v1796537432/3cb513f7-429a-435a-84ab-a66d16ced832_removalai_preview.png', hp: 200, speed: 1.5, damage: 26, tier: 5, size: 1.35 }
+  ];
+
+  // ---------- IMAGE CACHE ----------
+  const imageCache = {};
+  function startImageLoading() {
+    const urls = new Set();
+    for (const b of BOSS_LIST) {
+      urls.add(b.image);
+      if (b.evolvedImage) urls.add(b.evolvedImage);
+      if (b.evolved2Image) urls.add(b.evolved2Image);
+    }
+    urls.forEach(url => {
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      img.onload = () => { imageCache[url] = img; };
+      img.src = url;
+    });
+  }
+
+  // ---------- AVATAR ----------
+  avatarUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => { player.avatarImg = img; };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---------- SETTINGS ----------
+  settingsBtn.addEventListener('click', () => { settingsModal.classList.add('active'); });
+  closeSettings.addEventListener('click', () => { settingsModal.classList.remove('active'); });
+  document.getElementById('volSlider').addEventListener('input', (e) => { settings.volume = +e.target.value; });
+  document.getElementById('shakeSlider').addEventListener('input', (e) => { settings.shake = +e.target.value; });
+  document.getElementById('bossSizeSlider').addEventListener('input', (e) => { settings.bossSizeMult = +e.target.value; });
+  document.getElementById('dmgNumSlider').addEventListener('input', (e) => { settings.showDmg = +e.target.value >= 0.5; });
+  document.getElementById('difficultySelect').addEventListener('change', (e) => { settings.difficulty = e.target.value; });
+
+  // ---------- RESET ----------
+  function resetGame() {
+    const keepAvatar = player.avatarImg;
+    player = {
+      x: canvas.width/2, y: canvas.height/2, radius: 22,
+      hp: 100, maxHp: 100, speed: 4.2,
+      playerLevel: 1, exp: 0, expToNext: 12,
+      avatarImg: keepAvatar, invincible: 0,
+      weapons: [{ type: 'kunai', stars: 1, cooldown: 0, attackInterval: 40 }],
+      passiveSpeed: 0, passiveHp: 0, passiveDamage: 0, passiveCooldown: 0, passivePickup: 0
+    };
+    enemies = [];
+    projectiles = [];
+    enemyProjectiles = [];
+    damageNumbers = [];
+    bossSpawnTimer = 60;
+    bossSpawnInterval = 360;
+    gameTime = 0;
+    frameCounter = 0;
+    screenShake = 0;
+    gameActive = true;
+    pausedForUpgrade = false;
+    upgradeModal.classList.remove('active');
+    updateUI();
+  }
+
+  function updateUI() {
+    hpSpan.textContent = Math.floor(player.hp);
+    weaponCountSpan.textContent = player.weapons.length;
+    timeSpan.textContent = gameTime.toFixed(1);
+    levelSpan.textContent = player.playerLevel;
+  }
+
+  // ---------- INPUT ----------
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','a','A','s','S','d','D'].includes(e.key)) {
+      e.preventDefault();
+    }
+    keys[e.key] = true;
+  });
+  window.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+  // ---------- UPGRADE MODAL ----------
+  function showUpgradeModal() {
+    pausedForUpgrade = true;
+    upgradeModal.classList.add('active');
+
+    const options = [];
+    const existingTypes = player.weapons.map(w => w.type);
+
+    const upgradableWeapons = player.weapons.filter(w => w.stars < 5);
+    if (upgradableWeapons.length > 0) {
+      const w = upgradableWeapons[Math.floor(Math.random() * upgradableWeapons.length)];
+      const def = WEAPON_DEFS[w.type];
+      options.push({
+        type: 'upgradeWeapon', weaponType: w.type,
+        icon: def.icon,
+        name: `${def.name} Lv${w.stars + 1}`,
+        desc: `Upgrade existing ${def.name}. Higher damage & speed.`,
+        level: `${w.stars}/5`
+      });
+    }
+
+    const availableNew = Object.keys(WEAPON_DEFS).filter(t => !existingTypes.includes(t));
+    if (availableNew.length > 0) {
+      const newType = availableNew[Math.floor(Math.random() * availableNew.length)];
+      const def = WEAPON_DEFS[newType];
+      options.push({
+        type: 'newWeapon', weaponType: newType,
+        icon: def.icon,
+        name: def.name,
+        desc: def.desc,
+        level: 'NEW'
+      });
+    }
+
+    const availablePassives = Object.keys(PASSIVES).filter(p => {
+      const lvl = player['passive' + p.charAt(0).toUpperCase() + p.slice(1)];
+      return lvl < PASSIVES[p].max;
+    });
+    if (availablePassives.length > 0) {
+      const pKey = availablePassives[Math.floor(Math.random() * availablePassives.length)];
+      const currentLvl = player['passive' + pKey.charAt(0).toUpperCase() + pKey.slice(1)];
+      options.push({
+        type: 'passive', key: pKey,
+        icon: PASSIVES[pKey].icon,
+        name: PASSIVES[pKey].name,
+        desc: PASSIVES[pKey].desc,
+        level: `${currentLvl + 1}/${PASSIVES[pKey].max}`
+      });
+    }
+
+    while (options.length < 3) {
+      if (Math.random() < 0.2) {
+        options.push({
+          type: 'heal', icon: '💚', name: 'Heal', desc: 'Restore 30 HP.', level: ''
+        });
+      } else {
+        const randomP = Object.keys(PASSIVES)[Math.floor(Math.random() * Object.keys(PASSIVES).length)];
+        const curLvl = player['passive' + randomP.charAt(0).toUpperCase() + randomP.slice(1)];
+        options.push({
+          type: 'passive', key: randomP,
+          icon: PASSIVES[randomP].icon,
+          name: PASSIVES[randomP].name,
+          desc: PASSIVES[randomP].desc,
+          level: `${Math.min(curLvl + 1, PASSIVES[randomP].max)}/${PASSIVES[randomP].max}`
+        });
+      }
+    }
+
+    upgradeOptions.innerHTML = '';
+    options.slice(0, 3).forEach(opt => {
+      const card = document.createElement('div');
+      card.className = 'upgrade-card ' + (opt.type === 'passive' ? 'passive' : 'weapon');
+      card.innerHTML = `
+        <div class="icon">${opt.icon}</div>
+        <div class="name">${opt.name}</div>
+        <div class="desc">${opt.desc}</div>
+        <div class="level">${opt.level}</div>
+      `;
+      card.addEventListener('click', () => {
+        applyUpgrade(opt);
+        upgradeModal.classList.remove('active');
+        pausedForUpgrade = false;
+      });
+      upgradeOptions.appendChild(card);
+    });
+
+    weaponListDisplay.innerHTML = player.weapons.map(w => {
+      const def = WEAPON_DEFS[w.type];
+      return `<span class="weapon-badge">${def.icon} ${def.name} Lv${w.stars}</span>`;
+    }).join('');
+  }
+
+  function applyUpgrade(opt) {
+    if (opt.type === 'upgradeWeapon') {
+      const w = player.weapons.find(w => w.type === opt.weaponType);
+      if (w) w.stars++;
+    } else if (opt.type === 'newWeapon') {
+      player.weapons.push({
+        type: opt.weaponType, stars: 1, cooldown: 0,
+        attackInterval: 40
+      });
+    } else if (opt.type === 'passive') {
+      const key = 'passive' + opt.key.charAt(0).toUpperCase() + opt.key.slice(1);
+      if (player[key] < PASSIVES[opt.key].max) {
+        player[key]++;
+        if (opt.key === 'speed') player.speed = 4.2 * (1 + player.passiveSpeed * 0.10);
+        if (opt.key === 'hp') { player.maxHp = 100 + player.passiveHp * 15; player.hp = Math.min(player.hp + 15, player.maxHp); }
+      }
+    } else if (opt.type === 'heal') {
+      player.hp = Math.min(player.maxHp, player.hp + 30);
+    }
+    updateUI();
+  }
+
+  // ---------- ATTACK (MULTIPLE WEAPONS) ----------
+  function fireWeapon(weapon) {
+    if (enemies.length === 0) return;
+
+    const def = WEAPON_DEFS[weapon.type];
+    const stars = weapon.stars;
+    const dmgMult = 1 + player.passiveDamage * 0.12;
+    const baseDmg = (def.baseDmg + stars * 4) * dmgMult;
+
+    let nearest = null, minDist = Infinity;
+    for (const e of enemies) {
+      const dx = e.x - player.x, dy = e.y - player.y;
+      const d = dx*dx + dy*dy;
+      if (d < minDist) { minDist = d; nearest = e; }
+    }
+    if (!nearest && weapon.type !== 'orbit' && weapon.type !== 'sticky') return;
+
+    if (weapon.type === 'kunai' || weapon.type === 'laser') {
+      const dx = nearest.x - player.x, dy = nearest.y - player.y;
+      const len = Math.hypot(dx, dy) || 1;
+      projectiles.push({
+        x: player.x, y: player.y,
+        vx: (dx/len) * def.speed, vy: (dy/len) * def.speed,
+        radius: weapon.type === 'laser' ? 5 : 7,
+        damage: baseDmg, life: 120, color: def.color,
+        pierce: def.pierce + (weapon.type === 'laser' ? 1 : 0)
+      });
+    } else if (weapon.type === 'shotgun') {
+      const dx = nearest.x - player.x, dy = nearest.y - player.y;
+      const baseAngle = Math.atan2(dy, dx);
+      const pellets = 3 + Math.floor(stars / 2);
+      for (let i = 0; i < pellets; i++) {
+        const angle = baseAngle + (i - pellets/2) * 0.2;
+        projectiles.push({
+          x: player.x, y: player.y,
+          vx: Math.cos(angle) * def.speed, vy: Math.sin(angle) * def.speed,
+          radius: 5, damage: baseDmg * 0.7, life: 80, color: def.color, pierce: 0
+        });
+      }
+    } else if (weapon.type === 'boomerang') {
+      const dx = nearest.x - player.x, dy = nearest.y - player.y;
+      const len = Math.hypot(dx, dy) || 1;
+      projectiles.push({
+        x: player.x, y: player.y,
+        vx: (dx/len) * def.speed, vy: (dy/len) * def.speed,
+        radius: 9, damage: baseDmg * 1.2, life: 180,
+        color: def.color, pierce: def.pierce + Math.floor(stars/2)
+      });
+    } else if (weapon.type === 'orbit') {
+      const orbitRadius = 55 + stars * 8;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (Math.abs(d - orbitRadius) < 30 + e.radius) {
+          e.hp -= baseDmg * 0.5;
+          if (settings.showDmg) addDamageNumber(e.x, e.y, baseDmg * 0.5);
+          if (e.hp <= 0) killEnemy(i);
+        }
+      }
+    } else if (weapon.type === 'sticky') {
+      const px = player.x + (Math.random() - 0.5) * 200;
+      const py = player.y + (Math.random() - 0.5) * 200;
+      projectiles.push({
+        x: px, y: py, vx: 0, vy: 0, radius: 20 + stars * 3,
+        damage: baseDmg * 0.3, life: 180, color: def.color,
+        pierce: 99, isPuddle: true
+      });
+    }
+  }
+
+  function addDamageNumber(x, y, dmg) {
+    if (!settings.showDmg) return;
+    damageNumbers.push({
+      x, y, value: Math.round(dmg), life: 30, vy: -1.2
+    });
+  }
+
+  function killEnemy(index) {
+    const e = enemies[index];
+    player.exp += e.expValue;
+    if (player.exp >= player.expToNext) {
+      player.exp -= player.expToNext;
+      player.playerLevel++;
+      player.expToNext = Math.floor(player.expToNext * 1.5);
+      showUpgradeModal();
+    }
+    enemies.splice(index, 1);
+  }
+
+  // ---------- SPAWN BOSS (MUCH HARDER) ----------
+  function getDifficultyMult() {
+    return settings.difficulty === 'insane' ? 2.2 : settings.difficulty === 'hard' ? 1.6 : 1.0;
+  }
+
+  function spawnBoss() {
+    const t = gameTime;
+    let bossDef;
+    const diffMult = getDifficultyMult();
+
+    // Elite chance scales with time
+    const eliteChance = Math.min(0.5, t / 180);
+
+    if (t > 90) {
+      // Final swarm - Bartel + Morril (often evolved)
+      if (Math.random() < 0.5) {
+        bossDef = { ...BOSS_LIST[8] };
+      } else {
+        bossDef = { ...BOSS_LIST[7] };
+        const r = Math.random();
+        if (r < 0.35) {
+          bossDef = { name: bossDef.evolved2Name, image: bossDef.evolved2Image,
+            hp: bossDef.evolved2Hp, speed: bossDef.speed*1.15, damage: bossDef.evolved2Damage, tier: 7, size: bossDef.evolved2Size || 1.4 };
+        } else if (r < 0.7) {
+          bossDef = { name: bossDef.evolvedName, image: bossDef.evolvedImage,
+            hp: bossDef.evolvedHp, speed: bossDef.speed*1.15, damage: bossDef.evolvedDamage, tier: 6, size: bossDef.evolvedSize || 1.3 };
+        }
+      }
+      // Guaranteed extra swarm spawn
+      const extra = BOSS_LIST[Math.floor(Math.random() * 8)];
+      createBossEnemy({...extra}, diffMult, Math.random() < eliteChance);
+      if (Math.random() < 0.6) {
+        const extra2 = BOSS_LIST[Math.floor(Math.random() * 8)];
+        createBossEnemy({...extra2}, diffMult, Math.random() < eliteChance);
+      }
+    } else if (t > 60) {
+      bossDef = Math.random() < 0.55 ? BOSS_LIST[8] : BOSS_LIST[7];
+      if (bossDef.name === 'Morril' && Math.random() < 0.6) {
+        const base = BOSS_LIST[7];
+        bossDef = { name: base.evolvedName, image: base.evolvedImage,
+          hp: base.evolvedHp, speed: base.speed*1.15, damage: base.evolvedDamage, tier: 6, size: base.evolvedSize || 1.3 };
+      }
+    } else if (t > 30) {
+      const pool = [BOSS_LIST[5], BOSS_LIST[6], BOSS_LIST[7]];
+      bossDef = { ...pool[Math.floor(Math.random() * pool.length)] };
+      if (bossDef.name === 'Steingart' && Math.random() < 0.7) {
+        const base = BOSS_LIST[6];
+        bossDef = { name: base.evolvedName, image: base.evolvedImage,
+          hp: base.evolvedHp, speed: base.speed*1.1, damage: base.evolvedDamage, tier: 5, size: base.evolvedSize || 1.25 };
+      }
+    } else if (t > 15) {
+      const pool = [BOSS_LIST[3], BOSS_LIST[4], BOSS_LIST[5], BOSS_LIST[6]];
+      bossDef = { ...pool[Math.floor(Math.random() * pool.length)] };
+    } else {
+      const pool = [BOSS_LIST[0], BOSS_LIST[1], BOSS_LIST[2]];
+      bossDef = { ...pool[Math.floor(Math.random() * pool.length)] };
+    }
+
+    if (bossDef) {
+      const isElite = Math.random() < eliteChance;
+      createBossEnemy(bossDef, diffMult, isElite);
+    }
+  }
+
+  function createBossEnemy(def, diffMult, isElite) {
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    const pad = 80;
+    if (side === 0) { x = Math.random() * canvas.width; y = -pad; }
+    else if (side === 1) { x = canvas.width + pad; y = Math.random() * canvas.height; }
+    else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + pad; }
+    else { x = -pad; y = Math.random() * canvas.height; }
+
+    // Time scaling: stronger and stronger
+    const timeScale = 1 + gameTime / 40;
+    const eliteMult = isElite ? 1.8 : 1.0;
+    const finalHp = Math.floor(def.hp * timeScale * diffMult * eliteMult);
+    const finalDamage = Math.floor(def.damage * (1 + gameTime / 80) * diffMult * (isElite ? 1.4 : 1.0));
+
+    const sizeMult = settings.bossSizeMult / 100;
+    const baseRadius = isElite ? 40 : 35;
+    const sizeFactor = (def.size || 1.0) * sizeMult * (isElite ? 1.15 : 1.0);
+
+    // Ranged attack properties for higher tiers or elites
+    const canShoot = (def.tier >= 3 || isElite) && Math.random() < 0.7;
+    const shootCooldown = canShoot ? (isElite ? 90 : 150) : 999999;
+
+    enemies.push({
+      name: isElite ? `⭐ ${def.name}` : def.name,
+      imageUrl: def.image,
+      x, y, radius: baseRadius * sizeFactor,
+      hp: finalHp, maxHp: finalHp,
+      speed: def.speed * (isElite ? 1.15 : 1.0) * 1.1,
+      damage: finalDamage,
+      tier: def.tier || 1,
+      expValue: 5 + (def.tier || 1) * 4 + (isElite ? 15 : 0),
+      sizeFactor: sizeFactor,
+      isElite: isElite,
+      canShoot: canShoot,
+      shootCooldown: Math.floor(Math.random() * 60),
+      shootInterval: shootCooldown,
+      knockback: 0
+    });
+  }
+
+  // ---------- UPDATE ----------
+  function update() {
+    if (!gameActive || pausedForUpgrade) return;
+
+    frameCounter++;
+    gameTime = frameCounter / 60;
+    if (screenShake > 0.5) screenShake *= 0.9;
+    else screenShake = 0;
+
+    // movement
+    let dx = 0, dy = 0;
+    if (keys['w'] || keys['W'] || keys['ArrowUp']) dy -= 1;
+    if (keys['s'] || keys['S'] || keys['ArrowDown']) dy += 1;
+    if (keys['a'] || keys['A'] || keys['ArrowLeft']) dx -= 1;
+    if (keys['d'] || keys['D'] || keys['ArrowRight']) dx += 1;
+    if (dx || dy) {
+      const len = Math.hypot(dx, dy);
+      player.x += (dx/len) * player.speed;
+      player.y += (dy/len) * player.speed;
+      player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+      player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+    }
+
+    // boss spawn
+    if (--bossSpawnTimer <= 0) {
+      spawnBoss();
+      // Spawn faster over time, min 60 frames (1s)
+      bossSpawnInterval = Math.max(60, 360 - Math.floor(gameTime * 2.5));
+      bossSpawnTimer = bossSpawnInterval;
+    }
+
+    // Fire ALL weapons simultaneously
+    for (const w of player.weapons) {
+      w.cooldown--;
+      if (w.cooldown <= 0) {
+        fireWeapon(w);
+        const baseInterval = 40 - w.stars * 4;
+        w.attackInterval = Math.max(10, baseInterval * (1 - player.passiveCooldown * 0.08));
+        w.cooldown = w.attackInterval;
+      }
+    }
+
+    // enemies move, collide, and shoot
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      const edx = player.x - e.x, edy = player.y - e.y;
+      const dist = Math.hypot(edx, edy) || 1;
+
+      // Knockback from being hit? (visual recoil)
+      if (e.knockback > 0) {
+        e.x -= (edx/dist) * e.knockback;
+        e.y -= (edy/dist) * e.knockback;
+        e.knockback *= 0.8;
+      }
+
+      // Move toward player
+      e.x += (edx/dist) * e.speed * 1.2;
+      e.y += (edy/dist) * e.speed * 1.2;
+
+      // Ranged attack
+      if (e.canShoot) {
+        e.shootCooldown--;
+        if (e.shootCooldown <= 0) {
+          // Fire a projectile toward player
+          const shootSpeed = 4.5;
+          enemyProjectiles.push({
+            x: e.x, y: e.y,
+            vx: (edx/dist) * shootSpeed,
+            vy: (edy/dist) * shootSpeed,
+            radius: e.isElite ? 8 : 6,
+            damage: Math.floor(e.damage * 0.6),
+            life: 200,
+            color: e.isElite ? '#ff3333' : '#ff6666'
+          });
+          e.shootCooldown = e.shootInterval;
+        }
+      }
+
+      // Contact damage
+      if (dist < player.radius + e.radius && player.invincible <= 0) {
+        player.hp -= e.damage;
+        player.invincible = 25;
+        screenShake = 12;
+        if (player.hp <= 0) { player.hp = 0; gameActive = false; }
+      }
+    }
+    if (player.invincible > 0) player.invincible--;
+
+    // Player projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.x += p.vx; p.y += p.vy; p.life--;
+      let hit = false;
+
+      if (p.isPuddle) {
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius) {
+            e.hp -= p.damage;
+            if (settings.showDmg && Math.random() < 0.3) addDamageNumber(e.x, e.y, p.damage);
+            if (e.hp <= 0) killEnemy(j);
+          }
+        }
+      } else {
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          const d = Math.hypot(p.x - e.x, p.y - e.y);
+          if (d < p.radius + e.radius) {
+            e.hp -= p.damage;
+            e.knockback = 3;
+            addDamageNumber(e.x, e.y, p.damage);
+            hit = true;
+            if (e.hp <= 0) killEnemy(j);
+            if (p.pierce > 0) { p.pierce--; } else { break; }
+          }
+        }
+      }
+
+      if ((hit && p.pierce <= 0 && !p.isPuddle) || p.life <= 0 ||
+          p.x < -80 || p.x > canvas.width+80 || p.y < -80 || p.y > canvas.height+80) {
+        projectiles.splice(i, 1);
+      }
+    }
+
+    // Enemy projectiles
+    for (let i = enemyProjectiles.length - 1; i >= 0; i--) {
+      const p = enemyProjectiles[i];
+      p.x += p.vx; p.y += p.vy; p.life--;
+
+      if (Math.hypot(p.x - player.x, p.y - player.y) < p.radius + player.radius && player.invincible <= 0) {
+        player.hp -= p.damage;
+        player.invincible = 15;
+        screenShake = 8;
+        enemyProjectiles.splice(i, 1);
+        if (player.hp <= 0) { player.hp = 0; gameActive = false; }
+        continue;
+      }
+
+      if (p.life <= 0 || p.x < -50 || p.x > canvas.width+50 || p.y < -50 || p.y > canvas.height+50) {
+        enemyProjectiles.splice(i, 1);
+      }
+    }
+
+    // Damage numbers
+    for (let i = damageNumbers.length - 1; i >= 0; i--) {
+      const dn = damageNumbers[i];
+      dn.y += dn.vy;
+      dn.life--;
+      if (dn.life <= 0) damageNumbers.splice(i, 1);
+    }
+
+    updateUI();
+  }
+
+  // ---------- RENDER BACKGROUND ----------
+  function drawBackground() {
+    const theme = BG_THEMES[currentBg] || BG_THEMES.plain;
+    ctx.fillStyle = theme.sky;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const groundY = canvas.height * 0.55;
+    ctx.fillStyle = theme.ground;
+    ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+    ctx.imageSmoothingEnabled = false;
+
+    if (currentBg === 'classroom') {
+      ctx.fillStyle = theme.accent;
+      for (let x = 50; x < canvas.width; x += 120) {
+        for (let y = groundY + 40; y < canvas.height; y += 100) {
+          ctx.fillRect(x, y, 80, 50);
+          ctx.fillStyle = theme.detail;
+          ctx.fillRect(x + 10, y + 10, 60, 10);
+          ctx.fillStyle = theme.accent;
+        }
+      }
+      ctx.fillStyle = '#2d5a2d';
+      ctx.fillRect(canvas.width/2 - 200, 80, 400, 200);
+      ctx.fillStyle = '#4a8a4a';
+      ctx.fillRect(canvas.width/2 - 190, 90, 380, 180);
+    } else if (currentBg === 'airport') {
+      ctx.fillStyle = '#ffff00';
+      for (let x = 0; x < canvas.width; x += 100) ctx.fillRect(x, groundY + 80, 60, 8);
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(100, 100, 300, 200);
+      ctx.fillRect(500, 150, 250, 150);
+      ctx.fillStyle = '#ffffff';
+      for (let x = 120; x < 380; x += 40)
+        for (let y = 120; y < 280; y += 40) ctx.fillRect(x, y, 20, 20);
+    } else if (currentBg === 'city') {
+      ctx.fillStyle = theme.accent;
+      for (let x = 0; x < canvas.width; x += 80) {
+        const h = 100 + Math.sin(x * 0.1) * 80;
+        ctx.fillRect(x, groundY - h, 70, h);
+        ctx.fillStyle = '#ffdd66';
+        for (let wy = groundY - h + 15; wy < groundY - 20; wy += 25)
+          for (let wx = x + 10; wx < x + 60; wx += 20)
+            if (Math.random() < 0.5) ctx.fillRect(wx, wy, 8, 8);
+        ctx.fillStyle = theme.accent;
+      }
+    } else if (currentBg === 'underground') {
+      ctx.fillStyle = theme.accent;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      for (let x = 0; x < canvas.width; x += 50) ctx.lineTo(x, 60 + Math.sin(x * 0.02) * 40);
+      ctx.lineTo(canvas.width, 0); ctx.fill();
+      ctx.fillStyle = theme.detail;
+      for (let x = 50; x < canvas.width; x += 100) {
+        ctx.beginPath(); ctx.moveTo(x, 60);
+        ctx.lineTo(x + 15, 120 + Math.sin(x) * 30);
+        ctx.lineTo(x - 15, 120 + Math.sin(x) * 30); ctx.fill();
+      }
+    } else if (currentBg === 'grass') {
+      ctx.fillStyle = theme.accent;
+      for (let i = 0; i < 200; i++) {
+        const gx = (i * 73) % canvas.width;
+        const gy = groundY + 20 + (i * 37) % (canvas.height - groundY - 40);
+        ctx.fillRect(gx, gy, 3, 8); ctx.fillRect(gx + 4, gy - 2, 3, 10); ctx.fillRect(gx - 3, gy + 2, 3, 6);
+      }
+    } else if (currentBg === 'snow') {
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 100; i++) ctx.fillRect((i * 97) % canvas.width, (i * 61) % groundY, 3, 3);
+      ctx.fillStyle = theme.accent;
+      for (let x = 0; x < canvas.width; x += 150) {
+        ctx.beginPath(); ctx.ellipse(x + 75, groundY + 30, 60, 20, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (currentBg === 'desert') {
+      ctx.fillStyle = theme.accent;
+      for (let x = 80; x < canvas.width; x += 200) {
+        const cy = groundY + 50 + (x % 100);
+        ctx.fillRect(x, cy - 40, 10, 50); ctx.fillRect(x - 10, cy - 20, 10, 20); ctx.fillRect(x + 10, cy - 30, 10, 25);
+      }
+      ctx.fillStyle = theme.detail;
+      for (let x = 0; x < canvas.width; x += 180) {
+        ctx.beginPath(); ctx.ellipse(x + 90, groundY + 60, 100, 25, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      for (let i = 0; i < canvas.width; i += 40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+      }
+      for (let i = 0; i < canvas.height; i += 40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
+      }
+    }
+  }
+
+  // ---------- RENDER ----------
+  function draw() {
+    let shakeX = 0, shakeY = 0;
+    if (screenShake > 0.5) {
+      shakeX = (Math.random() - 0.5) * screenShake * (settings.shake / 100);
+      shakeY = (Math.random() - 0.5) * screenShake * (settings.shake / 100);
+    }
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    drawBackground();
+
+    // enemies (larger images with aspect ratio preserved)
+    for (const e of enemies) {
+      // Elite glow
+      if (e.isElite) {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius * 1.2, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255, 50, 50, 0.15)';
+        ctx.fill();
+      }
+
+      const img = imageCache[e.imageUrl];
+      if (img && img.complete && img.naturalWidth > 0) {
+        const aspect = img.naturalWidth / img.naturalHeight;
+        let drawW, drawH;
+        const targetSize = e.radius * 2;
+        if (aspect > 1) { drawW = targetSize * aspect; drawH = targetSize; }
+        else { drawW = targetSize; drawH = targetSize / aspect; }
+        ctx.drawImage(img, e.x - drawW/2, e.y - drawH/2, drawW, drawH);
+      } else {
+        ctx.fillStyle = e.isElite ? '#ff3333' : '#e74c3c';
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.radius, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(e.name.charAt(0), e.x, e.y);
+      }
+      // hp bar
+      const hpPct = e.hp / e.maxHp;
+      ctx.fillStyle = '#222';
+      ctx.fillRect(e.x - 35, e.y - e.radius - 16, 70, 7);
+      ctx.fillStyle = hpPct > 0.5 ? '#4cd964' : (hpPct > 0.2 ? '#ffcc00' : '#ff3b30');
+      ctx.fillRect(e.x - 35, e.y - e.radius - 16, 70 * hpPct, 7);
+      // name
+      ctx.fillStyle = e.isElite ? '#ff6666' : '#eee';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(e.name, e.x, e.y - e.radius - 24);
+    }
+
+    // player projectiles
+    for (const p of projectiles) {
+      ctx.beginPath();
+      if (p.isPuddle) {
+        ctx.ellipse(p.x, p.y, p.radius, p.radius * 0.6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + '88';
+      } else {
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 12;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // enemy projectiles (dangerous)
+    for (const p of enemyProjectiles) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = '#ff0000';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // inner core
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius * 0.5, 0, Math.PI*2);
+      ctx.fillStyle = '#ffdddd';
+      ctx.fill();
+    }
+
+    // damage numbers
+    for (const dn of damageNumbers) {
+      ctx.globalAlpha = Math.min(1, dn.life / 15);
+      ctx.fillStyle = '#ffdd44';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('-' + dn.value, dn.x, dn.y);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // player
+    ctx.globalAlpha = (player.invincible > 0 && Math.floor(frameCounter/4) % 2 === 0) ? 0.5 : 1.0;
+    if (player.avatarImg && player.avatarImg.complete) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI*2);
+      ctx.clip();
+      ctx.drawImage(player.avatarImg, player.x - player.radius, player.y - player.radius, player.radius*2, player.radius*2);
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI*2);
+      ctx.fillStyle = '#4f8ef7';
+      ctx.shadowColor = '#4f8ef7';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'white';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚔️', player.x, player.y);
+    }
+    ctx.globalAlpha = 1.0;
+
+    // player hp bar
+    const hpPct = player.hp / player.maxHp;
+    ctx.fillStyle = '#333';
+    ctx.fillRect(player.x - 35, player.y - player.radius - 22, 70, 8);
+    ctx.fillStyle = hpPct > 0.5 ? '#4cd964' : (hpPct > 0.2 ? '#ffcc00' : '#ff3b30');
+    ctx.fillRect(player.x - 35, player.y - player.radius - 22, 70 * hpPct, 8);
+
+    ctx.restore();
+
+    // game over
+    if (!gameActive && !pausedForUpgrade) {
+      ctx.fillStyle = 'rgba(0,0,0,0.8)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#ff4444';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('💀 GAME OVER', canvas.width/2, canvas.height/2 - 30);
+      ctx.fillStyle = '#fff';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(`Survived ${gameTime.toFixed(1)}s · Level ${player.playerLevel}`, canvas.width/2, canvas.height/2 + 20);
+      ctx.font = '18px sans-serif';
+      ctx.fillStyle = '#aabbcc';
+      ctx.fillText('Press "New Run" to try again', canvas.width/2, canvas.height/2 + 60);
+    }
+  }
+
+  // ---------- LOOP ----------
+  function gameLoop() {
+    if (gameActive) update();
+    draw();
+    requestAnimationFrame(gameLoop);
+  }
+
+  restartBtn.addEventListener('click', () => { resetGame(); });
+
+  // ---------- BOOT ----------
+  startImageLoading();
+  resetGame();
+  gameLoop();
+})();
+</script>
+</body>
+</html>
