@@ -680,40 +680,62 @@ const SCOREZILLA_CONFIG = {
 })();
 
 // Fetch ALL leaderboard entries (not just top 1)
+// Fetch ALL leaderboard entries (not just top 1) + always show the player's own score
 async function refreshLeaderboard() {
   if (!scorezilla) return;
 
   try {
-    const result = await scorezilla.getLeaderboard({
-      boardId: SCOREZILLA_CONFIG.boardId,
-      top: 100
-    });
-
-    console.log("Full Scorezilla response:", result);
-    console.log("Entries:", result.entries);
-    console.log("Number returned:", result.entries?.length);
-    console.log("Board limit:", result.limit);
+    const [result, myRank] = await Promise.all([
+      scorezilla.getLeaderboard({
+        boardId: SCOREZILLA_CONFIG.boardId,
+        top: 100
+      }),
+      scorezilla.getPlayerRank({
+        boardId: SCOREZILLA_CONFIG.boardId,
+        playerId: playerId
+      })
+    ]);
 
     const entries = result.entries || [];
+    let html = '';
 
-    if (entries.length === 0) {
-      leaderboardEntries.innerHTML =
-        '<div class="lb-entry">No scores yet.</div>';
-      return;
+    // Always show the player's own score first
+    if (myRank && myRank.ranked) {
+      const displayName =
+        (myRank.metadata && myRank.metadata.name) ||
+        usernameInput.value.trim() ||
+        lbNameInput.value.trim() ||
+        'You';
+      html += `<div class="lb-entry" style="background:rgba(79,126,179,0.25);border-radius:8px;padding:4px 6px;margin-bottom:4px;">
+        <span class="rank">#${myRank.rank}</span>
+        <span class="name">${escapeHtml(displayName)} (you)</span>
+        <span class="score">${myRank.score}</span>
+      </div>`;
+    } else if (myRank && !myRank.ranked) {
+      html += `<div class="lb-entry" style="color:#8fa0b8;font-style:italic;margin-bottom:4px;">
+        <span class="name">No score submitted yet</span>
+      </div>`;
     }
 
-    leaderboardEntries.innerHTML = entries.map((e, i) => {
-      const displayName =
-        e.metadata?.name ||
-        e.name ||
-        (e.playerId ? e.playerId.substring(0, 8) : 'Anonymous');
+    if (entries.length === 0) {
+      html += '<div class="lb-entry">No scores yet.</div>';
+    } else {
+      html += entries.map((e, i) => {
+        const displayName =
+          e.metadata?.name ||
+          e.name ||
+          (e.playerId ? e.playerId.substring(0, 8) : 'Anonymous');
 
-      return `<div class="lb-entry">
-        <span class="rank">#${i + 1}</span>
-        <span class="name">${escapeHtml(displayName)}</span>
-        <span class="score">${e.score}</span>
-      </div>`;
-    }).join('');
+        const isYou = e.playerId === playerId;
+        return `<div class="lb-entry"${isYou ? ' style="background:rgba(79,126,179,0.15);"' : ''}>
+          <span class="rank">#${e.rank || (i + 1)}</span>
+          <span class="name">${escapeHtml(displayName)}${isYou ? ' (you)' : ''}</span>
+          <span class="score">${e.score}</span>
+        </div>`;
+      }).join('');
+    }
+
+    leaderboardEntries.innerHTML = html;
 
   } catch (e) {
     console.error("Leaderboard fetch failed:", e);
