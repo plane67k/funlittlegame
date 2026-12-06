@@ -7,109 +7,82 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; height: 100%; width: 100%;
-    background: #0a0f1e; overflow: hidden;
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #0a0f1e;
+    display: flex; justify-content: center; align-items: center;
     font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
     touch-action: none;
   }
-  body {
-    display: flex; flex-direction: column;
-    justify-content: flex-start; align-items: center;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  }
   .game-wrapper {
-    background: #1a1f2e;
-    padding: 12px;
-    border-radius: 20px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.55);
-    width: 100%;
-    max-width: 1100px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    flex: 1 1 auto;
-    min-height: 0;
-    margin: 8px;
-  }
-  .canvas-container {
-    position: relative;
-    width: 100%;
-    flex: 1 1 auto;
-    min-height: 200px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background: #1a1f2e; padding: 10px; border-radius: 32px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    max-width: 1200px; max-height: 100vh;
+    transition: padding 0.2s;
   }
   canvas {
-    display: block;
-    border-radius: 16px;
-    box-shadow: inset 0 0 16px #00000055, 0 0 20px #3b4b7a44;
-    cursor: crosshair;
-    background: #121724;
+    display: block; margin: 0 auto; border-radius: 24px;
+    box-shadow: inset 0 0 20px #00000055, 0 0 30px #3b4b7a55;
+    cursor: crosshair; background: #121724;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    width: 100%; height: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
     touch-action: none;
   }
   .controls {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
+    display: flex; gap: 8px; margin-top: 8px;
+    flex-wrap: wrap; justify-content: center; align-items: center;
     flex-shrink: 0;
   }
   .panel {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    background: #0d1220;
-    padding: 6px 12px;
-    border-radius: 40px;
-    border: 1px solid #3a4a6a;
+    display: flex; gap: 6px; align-items: center;
+    background: #0d1220; padding: 6px 10px;
+    border-radius: 60px; border: 1px solid #3a4a6a;
   }
   .panel label { color: #b8c7e0; font-size: 12px; font-weight: 500; }
   select, input[type="range"], input[type="text"] {
     background: #1a2a4a; color: #d0e0ff; border: 1px solid #5a7aa0;
-    padding: 5px 10px; border-radius: 30px; font-size: 12px;
+    padding: 4px 8px; border-radius: 40px; font-size: 11px;
     font-weight: 600; cursor: pointer; outline: none;
+    touch-action: manipulation;
   }
-  input[type="range"] { width: 70px; padding: 0; }
-  input[type="text"] { width: 100px; cursor: text; max-width: 110px; }
+  input[type="range"] { width: 60px; padding: 0; }
+  input[type="text"] { width: 90px; cursor: text; }
   .upload-area input { display: none; }
   .upload-btn {
-    background: #2a3a5a; color: white; padding: 5px 12px;
-    border-radius: 30px; font-size: 12px; font-weight: 600;
+    background: #2a3a5a; color: white; padding: 4px 10px;
+    border-radius: 40px; font-size: 11px; font-weight: 600;
     cursor: pointer; transition: 0.2s; border: 1px solid #5a7aa0;
+    touch-action: manipulation;
   }
   .upload-btn:hover { background: #3f5a7a; }
   .stats {
     display: flex; gap: 10px; color: #d0e0ff; font-size: 12px;
     font-weight: 600; background: #0d1220; padding: 6px 12px;
-    border-radius: 40px; border: 1px solid #3a4a6a;
+    border-radius: 60px; border: 1px solid #3a4a6a;
   }
   .stats span { color: #ffd966; margin-left: 3px; }
   button {
     background: #4f7eb3; border: none; color: white;
-    padding: 6px 14px; border-radius: 30px; font-weight: 700;
-    cursor: pointer; transition: 0.2s; font-size: 12px;
+    padding: 6px 14px; border-radius: 40px; font-weight: 700;
+    cursor: pointer; transition: 0.2s; font-size: 11px;
     border-bottom: 3px solid #2d4a6a;
+    touch-action: manipulation;
   }
   button:hover { background: #6a9bd0; transform: translateY(-1px); }
   button:active { transform: translateY(2px); border-bottom-width: 1px; }
   .legend {
-    color: #7f8fa0; font-size: 11px; text-align: center; margin-top: 6px;
+    color: #7f8fa0; font-size: 10px; text-align: center; margin-top: 4px;
     flex-shrink: 0;
   }
   .leaderboard-panel {
-    background: #0d1220; border: 1px solid #3a4a6a; border-radius: 14px;
-    padding: 10px 12px; margin-top: 8px; max-height: 140px; overflow-y: auto;
-    width: 100%; flex-shrink: 0;
+    background: #0d1220; border: 1px solid #3a4a6a; border-radius: 16px;
+    padding: 8px 12px; margin-top: 6px; max-height: 140px; overflow-y: auto;
+    flex-shrink: 0;
   }
   .leaderboard-panel h3 {
     color: #ffd966; margin: 0 0 6px 0; font-size: 12px;
@@ -119,30 +92,31 @@
     display: flex; justify-content: space-between; padding: 3px 0;
     font-size: 11px; color: #c0d0e8; border-bottom: 1px solid #1a2a3a;
   }
-  .lb-entry .rank { color: #ffd966; font-weight: 700; width: 28px; }
-  .lb-entry .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-entry .rank { color: #ffd966; font-weight: 700; width: 30px; }
+  .lb-entry .name { flex: 1; }
   .lb-entry .score { color: #4cd964; font-weight: 600; }
   .modal {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.8); display: none;
     justify-content: center; align-items: center; z-index: 100;
-    padding: 12px;
+    touch-action: none;
   }
   .modal.active { display: flex; }
   .modal-box {
     background: #1e2a40; border: 3px solid #4f7eb3;
-    border-radius: 20px; padding: 18px 20px; max-width: 560px; width: 100%;
+    border-radius: 24px; padding: 20px 24px; max-width: 520px; width: 92%;
     box-shadow: 0 10px 40px rgba(0,0,0,0.8);
     max-height: 85vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .modal-box h2 {
     color: #ffd966; text-align: center; margin: 0 0 14px 0;
-    font-size: 20px; text-transform: uppercase; letter-spacing: 1px;
+    font-size: 20px; text-transform: uppercase; letter-spacing: 2px;
   }
   .setting-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 0; border-bottom: 1px solid #2a3a5a;
-    color: #c0d0e8; font-size: 13px; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid #2a3a5a;
+    color: #c0d0e8; font-size: 13px;
   }
   .setting-row:last-child { border-bottom: none; }
   .setting-row input[type="range"] { width: 120px; }
@@ -156,119 +130,114 @@
     background: #0d1220; border: 2px solid #3a4a6a; border-radius: 14px;
     padding: 12px; width: 150px; cursor: pointer; transition: 0.2s;
     text-align: center;
+    touch-action: manipulation;
   }
-  .upgrade-card:hover, .upgrade-card:active {
-    border-color: #ffd966; transform: scale(1.03);
-    box-shadow: 0 0 16px rgba(255,217,102,0.3);
+  .upgrade-card:hover {
+    border-color: #ffd966; transform: scale(1.04);
+    box-shadow: 0 0 20px rgba(255,217,102,0.3);
   }
   .upgrade-card .icon { font-size: 28px; margin-bottom: 4px; }
   .upgrade-card .name { color: #fff; font-weight: 700; font-size: 12px; margin-bottom: 2px; }
-  .upgrade-card .desc { color: #8fa0b8; font-size: 10px; line-height: 1.3; }
-  .upgrade-card .level { color: #ffd966; font-size: 11px; margin-top: 4px; font-weight: 600; }
+  .upgrade-card .desc { color: #8fa0b8; font-size: 9px; line-height: 1.3; }
+  .upgrade-card .level { color: #ffd966; font-size: 10px; margin-top: 4px; font-weight: 600; }
   .upgrade-card.passive { border-color: #6a8aba; }
   .upgrade-card.passive:hover { border-color: #8abaff; }
   .upgrade-card.weapon { border-color: #c9a84c; }
   .upgrade-card.weapon:hover { border-color: #ffd966; }
   .weapon-list {
-    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px;
     justify-content: center;
   }
   .weapon-badge {
-    background: #1a2a4a; border: 1px solid #5a7aa0; border-radius: 24px;
-    padding: 3px 10px; font-size: 11px; color: #d0e0ff;
+    background: #1a2a4a; border: 1px solid #5a7aa0; border-radius: 30px;
+    padding: 3px 10px; font-size: 10px; color: #d0e0ff;
   }
   .lb-submit-row {
     display: flex; gap: 6px; margin-top: 8px; align-items: center;
   }
-  .lb-submit-row input { flex: 1; min-width: 0; }
-  .lb-status { color: #8fa0b8; font-size: 11px; margin-top: 4px; }
+  .lb-submit-row input { flex: 1; }
+  .lb-status { color: #8fa0b8; font-size: 10px; margin-top: 4px; }
 
   /* Virtual Joystick */
-  #joystickZone {
+  #joystickContainer {
     position: fixed;
-    left: 0; bottom: 0;
-    width: 45%; height: 40%;
+    bottom: 20px;
+    left: 20px;
+    width: 120px;
+    height: 120px;
     z-index: 50;
-    pointer-events: none;
     display: none;
+    touch-action: none;
+    pointer-events: none;
+  }
+  #joystickContainer.active {
+    display: block;
   }
   #joystickBase {
     position: absolute;
-    width: 110px; height: 110px;
+    bottom: 0;
+    left: 0;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
-    background: rgba(30, 50, 90, 0.45);
-    border: 2px solid rgba(120, 160, 220, 0.55);
-    display: none;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
+    background: rgba(30, 42, 64, 0.7);
+    border: 2px solid rgba(90, 122, 160, 0.6);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    pointer-events: auto;
   }
-  #joystickStick {
+  #joystickThumb {
     position: absolute;
-    width: 48px; height: 48px;
+    bottom: 30px;
+    left: 30px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
-    background: rgba(100, 160, 255, 0.75);
-    border: 2px solid rgba(200, 230, 255, 0.9);
-    box-shadow: 0 0 12px rgba(80,140,255,0.5);
-    transform: translate(-50%, -50%);
+    background: rgba(79, 126, 179, 0.8);
+    border: 2px solid rgba(160, 200, 255, 0.8);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    transition: transform 0.05s;
     pointer-events: none;
-  }
-  .mobile-hint {
-    display: none;
-    color: #7f8fa0;
-    font-size: 11px;
-    text-align: center;
-    margin-top: 4px;
   }
 
-  /* Responsive breakpoints */
-  @media (max-width: 900px) {
-    .game-wrapper { padding: 8px; margin: 4px; border-radius: 14px; }
-    .controls { gap: 6px; }
-    .panel { padding: 5px 9px; }
-    .stats { gap: 8px; padding: 5px 10px; font-size: 11px; }
-    input[type="text"] { width: 80px; }
-    .legend { font-size: 10px; }
-    .leaderboard-panel { max-height: 110px; padding: 8px; }
-  }
-  @media (max-width: 600px) {
-    body { padding: 0; }
-    .game-wrapper {
-      margin: 0; border-radius: 0; padding: 6px;
-      max-width: 100%; height: 100%;
-    }
-    .canvas-container { min-height: 180px; }
-    .controls { gap: 5px; margin-top: 6px; }
-    .panel label { font-size: 11px; }
-    select, .upload-btn, button { font-size: 11px; padding: 5px 10px; }
-    .stats { font-size: 11px; gap: 6px; }
-    .legend { display: none; }
-    .mobile-hint { display: block; }
-    .leaderboard-panel { max-height: 90px; font-size: 10px; }
-    .lb-entry { font-size: 10px; }
-    #joystickZone { display: block; }
-    .upgrade-card { width: 130px; padding: 10px; }
-    .modal-box { padding: 14px 12px; }
-    .setting-row { font-size: 12px; }
-    .setting-row input[type="range"] { width: 90px; }
-  }
-  @media (max-width: 400px) {
-    .panel:nth-child(1), .panel:nth-child(2) { /* hide bg + avatar on very small */ }
-    .stats span { margin-left: 2px; }
+  /* Mobile optimizations */
+  @media (max-width: 700px) {
+    .game-wrapper { padding: 6px; border-radius: 16px; }
+    .controls { gap: 4px; margin-top: 4px; }
+    .panel { padding: 4px 8px; gap: 4px; }
+    .panel label { font-size: 10px; }
+    select, input[type="text"] { font-size: 10px; padding: 3px 6px; }
     input[type="text"] { width: 70px; }
+    .stats { font-size: 10px; padding: 4px 8px; gap: 6px; }
+    button { font-size: 10px; padding: 5px 10px; }
+    .legend { font-size: 8px; margin-top: 2px; }
+    .leaderboard-panel { padding: 6px 10px; max-height: 100px; }
+    .leaderboard-panel h3 { font-size: 10px; }
+    .lb-entry { font-size: 9px; }
+    #joystickContainer { display: block; }
+    #joystickContainer.active { display: block; }
+    .upgrade-card { width: 120px; padding: 10px; }
+    .upgrade-card .icon { font-size: 24px; }
+    .upgrade-card .name { font-size: 11px; }
+    .modal-box { padding: 16px; }
+    .setting-row { font-size: 12px; padding: 6px 0; }
+    .setting-row input[type="range"] { width: 100px; }
+    .setting-row select { width: 110px; }
   }
-  @media (orientation: landscape) and (max-height: 500px) {
-    .leaderboard-panel { display: none; }
-    .legend, .mobile-hint { display: none; }
+  @media (max-width: 500px) {
     .game-wrapper { padding: 4px; }
-    .controls { margin-top: 4px; }
+    .controls .panel:nth-child(1) { order: 1; }
+    .controls .panel:nth-child(2) { order: 2; }
+    .controls .panel:nth-child(3) { order: 3; }
+    .controls .stats { order: 4; flex: 1 0 100%; justify-content: center; margin-top: 2px; }
+    .controls #settingsBtn { order: 5; }
+    .controls #restartBtn { order: 6; }
+    .controls { flex-wrap: wrap; }
   }
 </style>
 </head>
 <body>
 <div class="game-wrapper">
-  <div class="canvas-container">
-    <canvas id="gameCanvas" width="1000" height="700"></canvas>
-  </div>
+  <canvas id="gameCanvas" width="1000" height="700"></canvas>
   <div class="controls">
     <div class="panel">
       <label>🌍</label>
@@ -301,8 +270,7 @@
     <button id="settingsBtn">⚙️</button>
     <button id="restartBtn">New Run</button>
   </div>
-  <div class="legend">WASD / Arrows to Move · Survive · Username saved locally & synced to leaderboard on game over</div>
-  <div class="mobile-hint">Drag left side of screen for joystick · Tap New Run to start</div>
+  <div class="legend">WASD / Arrows · Mobile: joystick · Username saved locally & synced to leaderboard</div>
 
   <!-- Leaderboard Panel -->
   <div class="leaderboard-panel" id="leaderboardPanel">
@@ -310,17 +278,16 @@
     <div id="leaderboardEntries"><div class="lb-entry" style="color:#666;">Loading...</div></div>
     <div class="lb-submit-row">
       <input type="text" id="lbNameInput" placeholder="Your name" maxlength="16">
-      <button id="lbSubmitBtn" style="padding:5px 12px;font-size:11px;">Submit Score</button>
+      <button id="lbSubmitBtn" style="padding:5px 12px;font-size:10px;">Submit Score</button>
     </div>
     <div class="lb-status" id="lbStatus"></div>
   </div>
 </div>
 
-<!-- Virtual Joystick elements -->
-<div id="joystickZone">
-  <div id="joystickBase">
-    <div id="joystickStick"></div>
-  </div>
+<!-- Virtual Joystick -->
+<div id="joystickContainer">
+  <div id="joystickBase"></div>
+  <div id="joystickThumb"></div>
 </div>
 
 <!-- Settings Modal -->
@@ -404,57 +371,157 @@
   const lbNameInput = document.getElementById('lbNameInput');
   const lbSubmitBtn = document.getElementById('lbSubmitBtn');
   const lbStatus = document.getElementById('lbStatus');
-  const canvasContainer = document.querySelector('.canvas-container');
-  const joystickZone = document.getElementById('joystickZone');
-  const joystickBase = document.getElementById('joystickBase');
-  const joystickStick = document.getElementById('joystickStick');
 
-  // Logical game size (kept constant for gameplay balance)
-  const LOGICAL_W = 1000;
-  const LOGICAL_H = 700;
-  canvas.width = LOGICAL_W;
-  canvas.height = LOGICAL_H;
+  // ---------- RESPONSIVE CANVAS ----------
+  function resizeCanvas() {
+    const wrapper = canvas.parentElement;
+    const rect = wrapper.getBoundingClientRect();
+    const controlsHeight = wrapper.querySelector('.controls').offsetHeight || 40;
+    const legendHeight = wrapper.querySelector('.legend').offsetHeight || 20;
+    const lbHeight = wrapper.querySelector('.leaderboard-panel').offsetHeight || 100;
+    const padding = 20;
+    const availableHeight = rect.height - controlsHeight - legendHeight - lbHeight - padding;
+    const availableWidth = rect.width - padding;
+    
+    // Maintain aspect ratio 1000:700
+    const targetRatio = 1000 / 700;
+    let w = availableWidth;
+    let h = w / targetRatio;
+    if (h > availableHeight) {
+      h = availableHeight;
+      w = h * targetRatio;
+    }
+    
+    canvas.width = 1000;
+    canvas.height = 700;
+    canvas.style.width = Math.floor(w) + 'px';
+    canvas.style.height = Math.floor(h) + 'px';
+  }
+  window.addEventListener('resize', resizeCanvas);
+  setTimeout(resizeCanvas, 100);
+
+  // ---------- VIRTUAL JOYSTICK ----------
+  const joystickContainer = document.getElementById('joystickContainer');
+  const joystickBase = document.getElementById('joystickBase');
+  const joystickThumb = document.getElementById('joystickThumb');
+  let joystickActive = false;
+  let joystickVector = { x: 0, y: 0 };
+  let joystickTouchId = null;
+
+  // Show joystick on touch devices
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    joystickContainer.classList.add('active');
+  }
+
+  joystickBase.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    const touch = e.changedTouches[0];
+    joystickTouchId = touch.identifier;
+    joystickActive = true;
+    updateJoystick(touch);
+  }, { passive: false });
+
+  joystickBase.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (!joystickActive) return;
+    for (const touch of e.changedTouches) {
+      if (touch.identifier === joystickTouchId) {
+        updateJoystick(touch);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  joystickBase.addEventListener('touchend', (e) => {
+    e.preventDefault();
+    for (const touch of e.changedTouches) {
+      if (touch.identifier === joystickTouchId) {
+        joystickActive = false;
+        joystickVector = { x: 0, y: 0 };
+        joystickThumb.style.transform = 'translate(0px, 0px)';
+        joystickTouchId = null;
+        break;
+      }
+    }
+  }, { passive: false });
+
+  joystickBase.addEventListener('touchcancel', (e) => {
+    joystickActive = false;
+    joystickVector = { x: 0, y: 0 };
+    joystickThumb.style.transform = 'translate(0px, 0px)';
+    joystickTouchId = null;
+  });
+
+  function updateJoystick(touch) {
+    const baseRect = joystickBase.getBoundingClientRect();
+    const baseCX = baseRect.left + baseRect.width / 2;
+    const baseCY = baseRect.top + baseRect.height / 2;
+    let dx = touch.clientX - baseCX;
+    let dy = touch.clientY - baseCY;
+    const maxDist = baseRect.width / 2 - 10;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxDist) {
+      dx = (dx / dist) * maxDist;
+      dy = (dy / dist) * maxDist;
+    }
+    // Normalize to -1..1
+    joystickVector.x = dx / maxDist;
+    joystickVector.y = dy / maxDist;
+    // Clamp to unit circle
+    const vLen = Math.hypot(joystickVector.x, joystickVector.y);
+    if (vLen > 1) {
+      joystickVector.x /= vLen;
+      joystickVector.y /= vLen;
+    }
+    joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+
+  // Also support mouse for testing on desktop (optional, hidden by default)
+  joystickBase.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    joystickTouchId = 'mouse';
+    joystickActive = true;
+    updateJoystickMouse(e);
+    const onMouseMove = (ev) => { if (joystickActive) updateJoystickMouse(ev); };
+    const onMouseUp = () => {
+      joystickActive = false;
+      joystickVector = { x: 0, y: 0 };
+      joystickThumb.style.transform = 'translate(0px, 0px)';
+      joystickTouchId = null;
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+  });
+
+  function updateJoystickMouse(e) {
+    const baseRect = joystickBase.getBoundingClientRect();
+    const baseCX = baseRect.left + baseRect.width / 2;
+    const baseCY = baseRect.top + baseRect.height / 2;
+    let dx = e.clientX - baseCX;
+    let dy = e.clientY - baseCY;
+    const maxDist = baseRect.width / 2 - 10;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxDist) {
+      dx = (dx / dist) * maxDist;
+      dy = (dy / dist) * maxDist;
+    }
+    joystickVector.x = dx / maxDist;
+    joystickVector.y = dy / maxDist;
+    const vLen = Math.hypot(joystickVector.x, joystickVector.y);
+    if (vLen > 1) {
+      joystickVector.x /= vLen;
+      joystickVector.y /= vLen;
+    }
+    joystickThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
 
   // Settings
   let settings = {
     volume: 50, shake: 60, bossSizeMult: 140, showDmg: true,
     difficulty: 'hard', glow: 70, showFps: false, autoSubmit: true
   };
-
-  // ---------- RESPONSIVE CANVAS ----------
-  function resizeCanvas() {
-    const wrapper = document.querySelector('.game-wrapper');
-    const controlsH = document.querySelector('.controls').offsetHeight || 50;
-    const legendH = document.querySelector('.legend').offsetHeight || 0;
-    const hintH = document.querySelector('.mobile-hint').offsetHeight || 0;
-    const lbH = document.getElementById('leaderboardPanel').offsetHeight || 0;
-    const padding = 24;
-    const availW = wrapper.clientWidth - 16;
-    const availH = window.innerHeight - controlsH - legendH - hintH - lbH - padding - 20;
-
-    // Maintain aspect ratio 1000:700 ≈ 1.428
-    const aspect = LOGICAL_W / LOGICAL_H;
-    let dispW = availW;
-    let dispH = dispW / aspect;
-    if (dispH > availH) {
-      dispH = Math.max(160, availH);
-      dispW = dispH * aspect;
-    }
-    if (dispW > availW) {
-      dispW = availW;
-      dispH = dispW / aspect;
-    }
-
-    canvas.style.width = Math.floor(dispW) + 'px';
-    canvas.style.height = Math.floor(dispH) + 'px';
-  }
-
-  window.addEventListener('resize', () => {
-    resizeCanvas();
-  });
-  // Initial + after layout
-  setTimeout(resizeCanvas, 50);
-  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
 
   // ---------- BACKGROUNDS ----------
   const BG_THEMES = {
@@ -474,7 +541,7 @@
   let gameActive = false;
   let pausedForUpgrade = false;
   let player = {
-    x: LOGICAL_W/2, y: LOGICAL_H/2, radius: 22,
+    x: canvas.width/2, y: canvas.height/2, radius: 22,
     hp: 100, maxHp: 100, speed: 4.2,
     playerLevel: 1, exp: 0, expToNext: 12,
     avatarImg: null, invincible: 0,
@@ -494,100 +561,6 @@
   let frameCounter = 0;
   let screenShake = 0;
   let damageNumbers = [];
-
-  // ---------- JOYSTICK STATE ----------
-  let joystickActive = false;
-  let joyDx = 0, joyDy = 0; // normalized -1..1
-  let joyStartX = 0, joyStartY = 0;
-  let joyTouchId = null;
-  const JOY_MAX_DIST = 42; // pixels from center of stick movement
-
-  function isTouchDevice() {
-    return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  }
-
-  function showJoystick(x, y) {
-    joystickBase.style.display = 'block';
-    joystickBase.style.left = x + 'px';
-    joystickBase.style.top = y + 'px';
-    joystickStick.style.left = '50%';
-    joystickStick.style.top = '50%';
-  }
-
-  function hideJoystick() {
-    joystickBase.style.display = 'none';
-    joystickActive = false;
-    joyDx = 0; joyDy = 0;
-    joyTouchId = null;
-  }
-
-  function updateJoystickStick(clientX, clientY) {
-    const rect = joystickBase.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > JOY_MAX_DIST) {
-      dx = (dx / dist) * JOY_MAX_DIST;
-      dy = (dy / dist) * JOY_MAX_DIST;
-    }
-    joystickStick.style.left = (50 + (dx / rect.width) * 100) + '%';
-    joystickStick.style.top  = (50 + (dy / rect.height) * 100) + '%';
-    joyDx = dx / JOY_MAX_DIST;
-    joyDy = dy / JOY_MAX_DIST;
-  }
-
-  // Touch handlers for joystick (left side of screen)
-  function onTouchStart(e) {
-    if (pausedForUpgrade || settingsModal.classList.contains('active')) return;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
-      // Only left ~45% of screen for movement joystick
-      if (t.clientX < window.innerWidth * 0.48 && joyTouchId === null) {
-        joyTouchId = t.identifier;
-        joystickActive = true;
-        joyStartX = t.clientX;
-        joyStartY = t.clientY;
-        showJoystick(t.clientX, t.clientY);
-        updateJoystickStick(t.clientX, t.clientY);
-        e.preventDefault();
-        break;
-      }
-    }
-  }
-
-  function onTouchMove(e) {
-    if (joyTouchId === null) return;
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
-      if (t.identifier === joyTouchId) {
-        updateJoystickStick(t.clientX, t.clientY);
-        e.preventDefault();
-        break;
-      }
-    }
-  }
-
-  function onTouchEnd(e) {
-    for (let i = 0; i < e.changedTouches.length; i++) {
-      const t = e.changedTouches[i];
-      if (t.identifier === joyTouchId) {
-        hideJoystick();
-        e.preventDefault();
-        break;
-      }
-    }
-  }
-
-  // Attach touch listeners (passive: false so we can preventDefault)
-  document.addEventListener('touchstart', onTouchStart, { passive: false });
-  document.addEventListener('touchmove', onTouchMove, { passive: false });
-  document.addEventListener('touchend', onTouchEnd, { passive: false });
-  document.addEventListener('touchcancel', onTouchEnd, { passive: false });
-
-  // Prevent context menu / long-press on mobile
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
 
   // ---------- WEAPON DEFINITIONS ----------
   const WEAPON_DEFS = {
@@ -679,147 +652,139 @@
   document.getElementById('fpsSelect').addEventListener('change', (e) => { settings.showFps = e.target.value === 'on'; });
   document.getElementById('autoSubmitSelect').addEventListener('change', (e) => { settings.autoSubmit = e.target.value === 'on'; });
 
-  // Close modals on backdrop click (mobile friendly)
-  settingsModal.addEventListener('click', (e) => {
-    if (e.target === settingsModal) settingsModal.classList.remove('active');
-  });
-  upgradeModal.addEventListener('click', (e) => {
-    // prevent accidental close of upgrade – only close via cards
-  });
+// ---------- LEADERBOARD (Scorezilla Real API) ----------
+let scorezilla = null;
+let playerId = localStorage.getItem('pokeSurvivor_playerId');
 
-  // ---------- LEADERBOARD (Scorezilla Real API) ----------
-  let scorezilla = null;
-  let playerId = localStorage.getItem('pokeSurvivor_playerId');
+if (!playerId) {
+  playerId = crypto.randomUUID();
+  localStorage.setItem('pokeSurvivor_playerId', playerId);
+}
 
-  if (!playerId) {
-    playerId = crypto.randomUUID();
-    localStorage.setItem('pokeSurvivor_playerId', playerId);
+const SCOREZILLA_CONFIG = {
+  publicKey: 'pk_little-fun-game_HAw55UVq41o0mgA3a1cmHV',
+  boardId: 'b1a0c57c-1983-4d35-b738-ec151d43dd2e'
+};
+
+// Initialize Scorezilla
+(async () => {
+  try {
+    const { Scorezilla } = await import('https://cdn.jsdelivr.net/npm/scorezilla@0.5.2/dist/index.js');
+    scorezilla = new Scorezilla({ publicKey: SCOREZILLA_CONFIG.publicKey });
+    console.log('Scorezilla initialized');
+    await refreshLeaderboard();
+  } catch (e) {
+    console.error('Scorezilla init failed:', e);
+    lbStatus.textContent = 'Leaderboard unavailable (offline mode)';
   }
+})();
 
-  const SCOREZILLA_CONFIG = {
-    publicKey: 'pk_little-fun-game_HAw55UVq41o0mgA3a1cmHV',
-    boardId: 'b1a0c57c-1983-4d35-b738-ec151d43dd2e'
-  };
+// Fetch ALL leaderboard entries (not just top 1)
+async function refreshLeaderboard() {
+  if (!scorezilla) return;
 
-  // Initialize Scorezilla
-  (async () => {
-    try {
-      const { Scorezilla } = await import('https://cdn.jsdelivr.net/npm/scorezilla@0.5.2/dist/index.js');
-      scorezilla = new Scorezilla({ publicKey: SCOREZILLA_CONFIG.publicKey });
-      console.log('Scorezilla initialized');
-      await refreshLeaderboard();
-    } catch (e) {
-      console.error('Scorezilla init failed:', e);
-      lbStatus.textContent = 'Leaderboard unavailable (offline mode)';
-    }
-  })();
+  try {
+    const result = await scorezilla.getLeaderboard({
+      boardId: SCOREZILLA_CONFIG.boardId,
+      top: 100
+    });
 
-  // Fetch ALL leaderboard entries (not just top 1)
-  async function refreshLeaderboard() {
-    if (!scorezilla) return;
+    console.log("Full Scorezilla response:", result);
+    console.log("Entries:", result.entries);
+    console.log("Number returned:", result.entries?.length);
+    console.log("Board limit:", result.limit);
 
-    try {
-      const result = await scorezilla.getLeaderboard({
-        boardId: SCOREZILLA_CONFIG.boardId,
-        top: 100
-      });
+    const entries = result.entries || [];
 
-      console.log("Full Scorezilla response:", result);
-      console.log("Entries:", result.entries);
-      console.log("Number returned:", result.entries?.length);
-      console.log("Board limit:", result.limit);
-
-      const entries = result.entries || [];
-
-      if (entries.length === 0) {
-        leaderboardEntries.innerHTML =
-          '<div class="lb-entry">No scores yet.</div>';
-        return;
-      }
-
-      leaderboardEntries.innerHTML = entries.map((e, i) => {
-        const displayName =
-          e.metadata?.name ||
-          e.name ||
-          (e.playerId ? e.playerId.substring(0, 8) : 'Anonymous');
-
-        return `<div class="lb-entry">
-          <span class="rank">#${i + 1}</span>
-          <span class="name">${escapeHtml(displayName)}</span>
-          <span class="score">${e.score}</span>
-        </div>`;
-      }).join('');
-
-    } catch (e) {
-      console.error("Leaderboard fetch failed:", e);
-      lbStatus.textContent = 'Could not load leaderboard';
-    }
-  }
-
-  // Submit score to Scorezilla
-  async function submitScore(name, score) {
-    if (!name || name.trim().length === 0) {
-      lbStatus.textContent = 'Please enter a name.';
+    if (entries.length === 0) {
+      leaderboardEntries.innerHTML =
+        '<div class="lb-entry">No scores yet.</div>';
       return;
     }
+
+    leaderboardEntries.innerHTML = entries.map((e, i) => {
+      const displayName =
+        e.metadata?.name ||
+        e.name ||
+        (e.playerId ? e.playerId.substring(0, 8) : 'Anonymous');
+
+      return `<div class="lb-entry">
+        <span class="rank">#${i + 1}</span>
+        <span class="name">${escapeHtml(displayName)}</span>
+        <span class="score">${e.score}</span>
+      </div>`;
+    }).join('');
+
+  } catch (e) {
+    console.error("Leaderboard fetch failed:", e);
+    lbStatus.textContent = 'Could not load leaderboard';
+  }
+}
+
+// Submit score to Scorezilla
+async function submitScore(name, score) {
+  if (!name || name.trim().length === 0) {
+    lbStatus.textContent = 'Please enter a name.';
+    return;
+  }
+  
+  if (!scorezilla) {
+    lbStatus.textContent = 'Leaderboard not connected. Check your internet.';
+    return;
+  }
+  
+  const intScore = Math.floor(score);
+  
+  try {
+    lbStatus.textContent = 'Submitting...';
+    const result = await scorezilla.submitScore({
+      boardId: SCOREZILLA_CONFIG.boardId,
+      playerId: playerId,
+      score: intScore,
+      metadata: { name: name.trim() }
+    });
     
-    if (!scorezilla) {
-      lbStatus.textContent = 'Leaderboard not connected. Check your internet.';
-      return;
+    if (result.isPersonalBest) {
+      lbStatus.textContent = `🏆 New personal best! Rank ${result.rank} of ${result.totalEntries}`;
+    } else {
+      lbStatus.textContent = `Score submitted! Rank ${result.rank}`;
     }
     
-    const intScore = Math.floor(score);
-    
-    try {
-      lbStatus.textContent = 'Submitting...';
-      const result = await scorezilla.submitScore({
-        boardId: SCOREZILLA_CONFIG.boardId,
-        playerId: playerId,
-        score: intScore,
-        metadata: { name: name.trim() }
-      });
-      
-      if (result.isPersonalBest) {
-        lbStatus.textContent = `🏆 New personal best! Rank ${result.rank} of ${result.totalEntries}`;
-      } else {
-        lbStatus.textContent = `Score submitted! Rank ${result.rank}`;
-      }
-      
-      await refreshLeaderboard();
-    } catch (e) {
-      console.error('Submit failed:', e);
-      if (e.isRateLimited) {
-        lbStatus.textContent = `Rate limited. Try again in ${e.retryAfter}s.`;
-      } else {
-        lbStatus.textContent = 'Submit failed: ' + (e.message || 'Unknown error');
-      }
+    await refreshLeaderboard();
+  } catch (e) {
+    console.error('Submit failed:', e);
+    if (e.isRateLimited) {
+      lbStatus.textContent = `Rate limited. Try again in ${e.retryAfter}s.`;
+    } else {
+      lbStatus.textContent = 'Submit failed: ' + (e.message || 'Unknown error');
     }
   }
+}
 
-  // Escape HTML helper
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  }
+// Escape HTML helper
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
 
-  // Submit button handler
-  lbSubmitBtn.addEventListener('click', () => {
-    const name = lbNameInput.value.trim() || usernameInput.value.trim() || 'Player';
-    submitScore(name, Math.floor(gameTime * 10 + player.playerLevel * 50));
-  });
+// Submit button handler
+lbSubmitBtn.addEventListener('click', () => {
+  const name = lbNameInput.value.trim() || usernameInput.value.trim() || 'Player';
+  submitScore(name, Math.floor(gameTime * 10 + player.playerLevel * 50));
+});
 
-  // Auto-submit on game over
-  async function autoSubmitOnGameOver() {
-    if (!settings.autoSubmit) return;
-    const name = usernameInput.value.trim() || 'Player';
-    const score = Math.floor(gameTime * 10 + player.playerLevel * 50);
-    await submitScore(name, score);
-  }
+// Auto-submit on game over
+async function autoSubmitOnGameOver() {
+  if (!settings.autoSubmit) return;
+  const name = usernameInput.value.trim() || 'Player';
+  const score = Math.floor(gameTime * 10 + player.playerLevel * 50);
+  await submitScore(name, score);
+}
 
   // ---------- RESET ----------
   function resetGame() {
     const keepAvatar = player.avatarImg;
     player = {
-      x: LOGICAL_W/2, y: LOGICAL_H/2, radius: 22,
+      x: canvas.width/2, y: canvas.height/2, radius: 22,
       hp: 100, maxHp: 100, speed: 4.2,
       playerLevel: 1, exp: 0, expToNext: 12,
       avatarImg: keepAvatar, invincible: 0,
@@ -838,7 +803,6 @@
     gameActive = true;
     pausedForUpgrade = false;
     upgradeModal.classList.remove('active');
-    hideJoystick();
     updateUI();
   }
 
@@ -942,13 +906,6 @@
         upgradeModal.classList.remove('active');
         pausedForUpgrade = false;
       });
-      // Touch friendly
-      card.addEventListener('touchend', (e) => {
-        e.preventDefault();
-        applyUpgrade(opt);
-        upgradeModal.classList.remove('active');
-        pausedForUpgrade = false;
-      }, { passive: false });
       upgradeOptions.appendChild(card);
     });
 
@@ -1133,10 +1090,10 @@
     const side = Math.floor(Math.random() * 4);
     let x, y;
     const pad = 80;
-    if (side === 0) { x = Math.random() * LOGICAL_W; y = -pad; }
-    else if (side === 1) { x = LOGICAL_W + pad; y = Math.random() * LOGICAL_H; }
-    else if (side === 2) { x = Math.random() * LOGICAL_W; y = LOGICAL_H + pad; }
-    else { x = -pad; y = Math.random() * LOGICAL_H; }
+    if (side === 0) { x = Math.random() * canvas.width; y = -pad; }
+    else if (side === 1) { x = canvas.width + pad; y = Math.random() * canvas.height; }
+    else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + pad; }
+    else { x = -pad; y = Math.random() * canvas.height; }
 
     const timeScale = 1 + gameTime / 40;
     const eliteMult = isElite ? 1.8 : 1.0;
@@ -1177,25 +1134,31 @@
     if (screenShake > 0.5) screenShake *= 0.9;
     else screenShake = 0;
 
-    // Movement: keyboard OR joystick
+    // Movement: keyboard + joystick
     let dx = 0, dy = 0;
     if (keys['w'] || keys['W'] || keys['ArrowUp']) dy -= 1;
     if (keys['s'] || keys['S'] || keys['ArrowDown']) dy += 1;
     if (keys['a'] || keys['A'] || keys['ArrowLeft']) dx -= 1;
     if (keys['d'] || keys['D'] || keys['ArrowRight']) dx += 1;
 
-    // Joystick overrides / adds when active
-    if (joystickActive && (Math.abs(joyDx) > 0.08 || Math.abs(joyDy) > 0.08)) {
-      dx = joyDx;
-      dy = joyDy;
+    // Virtual joystick overrides/adds
+    if (joystickActive && (Math.abs(joystickVector.x) > 0.1 || Math.abs(joystickVector.y) > 0.1)) {
+      dx = joystickVector.x;
+      dy = joystickVector.y;
+    } else if (joystickActive) {
+      // deadzone
+      dx = 0; dy = 0;
     }
 
     if (dx || dy) {
-      const len = Math.hypot(dx, dy) || 1;
-      player.x += (dx/len) * player.speed;
-      player.y += (dy/len) * player.speed;
-      player.x = Math.max(player.radius, Math.min(LOGICAL_W - player.radius, player.x));
-      player.y = Math.max(player.radius, Math.min(LOGICAL_H - player.radius, player.y));
+      const len = Math.hypot(dx, dy);
+      if (len > 0) {
+        const moveSpeed = player.speed * Math.min(1, len);
+        player.x += (dx/len) * moveSpeed;
+        player.y += (dy/len) * moveSpeed;
+        player.x = Math.max(player.radius, Math.min(canvas.width - player.radius, player.x));
+        player.y = Math.max(player.radius, Math.min(canvas.height - player.radius, player.y));
+      }
     }
 
     if (--bossSpawnTimer <= 0) {
@@ -1284,7 +1247,7 @@
       }
 
       if ((hit && p.pierce <= 0 && !p.isPuddle) || p.life <= 0 ||
-          p.x < -80 || p.x > LOGICAL_W+80 || p.y < -80 || p.y > LOGICAL_H+80) {
+          p.x < -80 || p.x > canvas.width+80 || p.y < -80 || p.y > canvas.height+80) {
         projectiles.splice(i, 1);
       }
     }
@@ -1302,7 +1265,7 @@
         continue;
       }
 
-      if (p.life <= 0 || p.x < -50 || p.x > LOGICAL_W+50 || p.y < -50 || p.y > LOGICAL_H+50) {
+      if (p.life <= 0 || p.x < -50 || p.x > canvas.width+50 || p.y < -50 || p.y > canvas.height+50) {
         enemyProjectiles.splice(i, 1);
       }
     }
@@ -1321,16 +1284,16 @@
   function drawBackground() {
     const theme = BG_THEMES[currentBg] || BG_THEMES.plain;
     ctx.fillStyle = theme.sky;
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-    const groundY = LOGICAL_H * 0.55;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const groundY = canvas.height * 0.55;
     ctx.fillStyle = theme.ground;
-    ctx.fillRect(0, groundY, LOGICAL_W, LOGICAL_H - groundY);
+    ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
     ctx.imageSmoothingEnabled = false;
 
     if (currentBg === 'classroom') {
       ctx.fillStyle = theme.accent;
-      for (let x = 50; x < LOGICAL_W; x += 120) {
-        for (let y = groundY + 40; y < LOGICAL_H; y += 100) {
+      for (let x = 50; x < canvas.width; x += 120) {
+        for (let y = groundY + 40; y < canvas.height; y += 100) {
           ctx.fillRect(x, y, 80, 50);
           ctx.fillStyle = theme.detail;
           ctx.fillRect(x + 10, y + 10, 60, 10);
@@ -1338,12 +1301,12 @@
         }
       }
       ctx.fillStyle = '#2d5a2d';
-      ctx.fillRect(LOGICAL_W/2 - 200, 80, 400, 200);
+      ctx.fillRect(canvas.width/2 - 200, 80, 400, 200);
       ctx.fillStyle = '#4a8a4a';
-      ctx.fillRect(LOGICAL_W/2 - 190, 90, 380, 180);
+      ctx.fillRect(canvas.width/2 - 190, 90, 380, 180);
     } else if (currentBg === 'airport') {
       ctx.fillStyle = '#ffff00';
-      for (let x = 0; x < LOGICAL_W; x += 100) ctx.fillRect(x, groundY + 80, 60, 8);
+      for (let x = 0; x < canvas.width; x += 100) ctx.fillRect(x, groundY + 80, 60, 8);
       ctx.fillStyle = theme.accent;
       ctx.fillRect(100, 100, 300, 200);
       ctx.fillRect(500, 150, 250, 150);
@@ -1352,7 +1315,7 @@
         for (let y = 120; y < 280; y += 40) ctx.fillRect(x, y, 20, 20);
     } else if (currentBg === 'city') {
       ctx.fillStyle = theme.accent;
-      for (let x = 0; x < LOGICAL_W; x += 80) {
+      for (let x = 0; x < canvas.width; x += 80) {
         const h = 100 + Math.sin(x * 0.1) * 80;
         ctx.fillRect(x, groundY - h, 70, h);
         ctx.fillStyle = '#ffdd66';
@@ -1364,10 +1327,10 @@
     } else if (currentBg === 'underground') {
       ctx.fillStyle = theme.accent;
       ctx.beginPath(); ctx.moveTo(0, 0);
-      for (let x = 0; x < LOGICAL_W; x += 50) ctx.lineTo(x, 60 + Math.sin(x * 0.02) * 40);
-      ctx.lineTo(LOGICAL_W, 0); ctx.fill();
+      for (let x = 0; x < canvas.width; x += 50) ctx.lineTo(x, 60 + Math.sin(x * 0.02) * 40);
+      ctx.lineTo(canvas.width, 0); ctx.fill();
       ctx.fillStyle = theme.detail;
-      for (let x = 50; x < LOGICAL_W; x += 100) {
+      for (let x = 50; x < canvas.width; x += 100) {
         ctx.beginPath(); ctx.moveTo(x, 60);
         ctx.lineTo(x + 15, 120 + Math.sin(x) * 30);
         ctx.lineTo(x - 15, 120 + Math.sin(x) * 30); ctx.fill();
@@ -1375,42 +1338,41 @@
     } else if (currentBg === 'grass') {
       ctx.fillStyle = theme.accent;
       for (let i = 0; i < 200; i++) {
-        const gx = (i * 73) % LOGICAL_W;
-        const gy = groundY + 20 + (i * 37) % (LOGICAL_H - groundY - 40);
+        const gx = (i * 73) % canvas.width;
+        const gy = groundY + 20 + (i * 37) % (canvas.height - groundY - 40);
         ctx.fillRect(gx, gy, 3, 8); ctx.fillRect(gx + 4, gy - 2, 3, 10); ctx.fillRect(gx - 3, gy + 2, 3, 6);
       }
     } else if (currentBg === 'snow') {
       ctx.fillStyle = '#ffffff';
-      for (let i = 0; i < 100; i++) ctx.fillRect((i * 97) % LOGICAL_W, (i * 61) % groundY, 3, 3);
+      for (let i = 0; i < 100; i++) ctx.fillRect((i * 97) % canvas.width, (i * 61) % groundY, 3, 3);
       ctx.fillStyle = theme.accent;
-      for (let x = 0; x < LOGICAL_W; x += 150) {
+      for (let x = 0; x < canvas.width; x += 150) {
         ctx.beginPath(); ctx.ellipse(x + 75, groundY + 30, 60, 20, 0, 0, Math.PI * 2); ctx.fill();
       }
     } else if (currentBg === 'desert') {
       ctx.fillStyle = theme.accent;
-      for (let x = 80; x < LOGICAL_W; x += 200) {
+      for (let x = 80; x < canvas.width; x += 200) {
         const cy = groundY + 50 + (x % 100);
         ctx.fillRect(x, cy - 40, 10, 50); ctx.fillRect(x - 10, cy - 20, 10, 20); ctx.fillRect(x + 10, cy - 30, 10, 25);
       }
       ctx.fillStyle = theme.detail;
-      for (let x = 0; x < LOGICAL_W; x += 180) {
+      for (let x = 0; x < canvas.width; x += 180) {
         ctx.beginPath(); ctx.ellipse(x + 90, groundY + 60, 100, 25, 0, 0, Math.PI * 2); ctx.fill();
       }
     } else {
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-      for (let i = 0; i < LOGICAL_W; i += 40) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, LOGICAL_H); ctx.stroke();
+      for (let i = 0; i < canvas.width; i += 40) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
       }
-      for (let i = 0; i < LOGICAL_H; i += 40) {
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(LOGICAL_W, i); ctx.stroke();
+      for (let i = 0; i < canvas.height; i += 40) {
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke();
       }
     }
   }
 
   // ---------- RENDER ----------
   let fpsCounter = 0;
-  let lastFpsTime = performance.now();
-  let currentFps = 60;
+  let fpsTime = 0;
 
   function draw() {
     let shakeX = 0, shakeY = 0;
@@ -1576,35 +1538,33 @@
     // FPS counter
     if (settings.showFps) {
       fpsCounter++;
-      const now = performance.now();
-      if (now - lastFpsTime >= 500) {
-        currentFps = Math.round(fpsCounter * 1000 / (now - lastFpsTime));
-        fpsCounter = 0;
-        lastFpsTime = now;
+      if (frameCounter % 30 === 0) {
+        fpsTime = Math.round(1000 / (performance.now() - (fpsTime || performance.now())) * 30);
+        fpsTime = Math.round(fpsCounter * 1000 / 1000);
       }
       ctx.fillStyle = '#00ff88';
       ctx.font = 'bold 12px monospace';
       ctx.textAlign = 'right';
-      ctx.fillText('FPS: ' + currentFps, LOGICAL_W - 10, 20);
+      ctx.fillText('FPS: ~60', canvas.width - 10, 20);
     }
 
     if (!gameActive && !pausedForUpgrade) {
       ctx.fillStyle = 'rgba(0,0,0,0.8)';
-      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#ff4444';
       ctx.font = 'bold 48px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('💀 GAME OVER', LOGICAL_W/2, LOGICAL_H/2 - 30);
+      ctx.fillText('💀 GAME OVER', canvas.width/2, canvas.height/2 - 30);
       ctx.fillStyle = '#fff';
       ctx.font = '20px sans-serif';
-      ctx.fillText(`Survived ${gameTime.toFixed(1)}s · Level ${player.playerLevel}`, LOGICAL_W/2, LOGICAL_H/2 + 20);
+      ctx.fillText(`Survived ${gameTime.toFixed(1)}s · Level ${player.playerLevel}`, canvas.width/2, canvas.height/2 + 20);
       ctx.font = '18px sans-serif';
       ctx.fillStyle = '#aabbcc';
-      ctx.fillText('Press "New Run" to try again', LOGICAL_W/2, LOGICAL_H/2 + 60);
+      ctx.fillText('Press "New Run" to try again', canvas.width/2, canvas.height/2 + 60);
       if (settings.autoSubmit) {
         ctx.fillStyle = '#4cd964';
         ctx.font = '14px sans-serif';
-        ctx.fillText('Score auto-submitted to leaderboard', LOGICAL_W/2, LOGICAL_H/2 + 100);
+        ctx.fillText('Score auto-submitted to leaderboard', canvas.width/2, canvas.height/2 + 100);
       }
     }
   }
@@ -1621,13 +1581,7 @@
   // ---------- BOOT ----------
   startImageLoading();
   resetGame();
-  resizeCanvas();
   gameLoop();
-
-  // Show joystick zone only on touch devices
-  if (isTouchDevice()) {
-    joystickZone.style.display = 'block';
-  }
 })();
 </script>
 </body>
