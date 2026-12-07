@@ -679,8 +679,8 @@ const SCOREZILLA_CONFIG = {
   }
 })();
 
-// Fetch ALL leaderboard entries (not just top 1)
-// Fetch ALL leaderboard entries (not just top 1) + always show the player's own score
+// Fetch leaderboard entries, merge in the player's own server-side rank,
+// de-duplicate by playerId, and render a single consistent list.
 async function refreshLeaderboard() {
   if (!scorezilla) return;
 
@@ -696,46 +696,75 @@ async function refreshLeaderboard() {
       })
     ]);
 
-    const entries = result.entries || [];
-    let html = '';
+    // Build a map keyed by playerId so a player can never appear twice.
+    const byPlayer = new Map();
 
-    // Always show the player's own score first
-    if (myRank && myRank.ranked) {
-      const displayName =
-        (myRank.metadata && myRank.metadata.name) ||
-        usernameInput.value.trim() ||
-        lbNameInput.value.trim() ||
-        'You';
-      html += `<div class="lb-entry" style="background:rgba(79,126,179,0.25);border-radius:8px;padding:4px 6px;margin-bottom:4px;">
-        <span class="rank">#${myRank.rank}</span>
-        <span class="name">${escapeHtml(displayName)} (you)</span>
-        <span class="score">${myRank.score}</span>
-      </div>`;
-    } else if (myRank && !myRank.ranked) {
-      html += `<div class="lb-entry" style="color:#8fa0b8;font-style:italic;margin-bottom:4px;">
-        <span class="name">No score submitted yet</span>
-      </div>`;
+        const toRow = (playerIdKey, raw, fallbackName) => {
+      const isSelf = playerIdKey === playerId;
+      const name =
+        raw?.metadata?.name ||
+        raw?.name ||
+        fallbackName ||
+        (isSelf ? (lbNameInput.value.trim() || usernameInput.value.trim() ||
+                   localStorage.getItem('pokeSurvivor_username')) : null) ||
+        (playerIdKey ? playerIdKey.substring(0, 8) : 'Anonymous');
+      return {
+        playerId: playerIdKey,
+        name,
+        score: Number(raw?.score) || 0,
+        rank: raw?.rank != null ? Number(raw.rank) : null
+      };
+    };
+
+    const localName =
+      lbNameInput.value.trim() ||
+      usernameInput.value.trim() ||
+      localStorage.getItem('pokeSurvivor_username') ||
+      'Player';
+
+    for (const e of (result.entries || [])) {
+      const key = e.playerId || ('anon-' + (e.rank ?? Math.random()));
+      byPlayer.set(key, toRow(e.playerId, e, e.playerId === playerId ? localName : null));
     }
 
-    if (entries.length === 0) {
-      html += '<div class="lb-entry">No scores yet.</div>';
-    } else {
-      html += entries.map((e, i) => {
-        const displayName =
-          e.metadata?.name ||
-          e.name ||
-          (e.playerId ? e.playerId.substring(0, 8) : 'Anonymous');
+    // Merge the authoritative server-side personal rank.
+    // This overwrites any stale top-100 row for the same player.
+    if (myRank && myRank.ranked) {
+      byPlayer.set(playerId, toRow(playerId, myRank, localName));
+    }
 
-        const isYou = e.playerId === playerId;
-        return `<div class="lb-entry"${isYou ? ' style="background:rgba(79,126,179,0.15);"' : ''}>
-          <span class="rank">#${e.rank || (i + 1)}</span>
-          <span class="name">${escapeHtml(displayName)}${isYou ? ' (you)' : ''}</span>
-          <span class="score">${e.score}</span>
+    // Sort by score desc, then rank asc, then name.
+    const rows = [...byPlayer.values()].sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.rank != null && b.rank != null && a.rank !== b.rank) return a.rank - b.rank;
+      return a.name.localeCompare(b.name);
+    });
+
+    // Assign ranks if the server didn't give one.
+    rows.forEach((r, i) => { if (r.rank == null) r.rank = i + 1; });
+
+    let html = '';
+    if (rows.length === 0) {
+      html = '<div class="lb-entry">No scores yet.</div>';
+    } else {
+      html = rows.map(r => {
+        const isYou = r.playerId === playerId;
+        return `<div class="lb-entry"${isYou ? ' style="background:rgba(79,126,179,0.25);border-radius:8px;"' : ''}>
+          <span class="rank">#${r.rank}</span>
+          <span class="name">${escapeHtml(r.name)}${isYou ? ' (you)' : ''}</span>
+          <span class="score">${r.score}</span>
         </div>`;
       }).join('');
     }
 
     leaderboardEntries.innerHTML = html;
+
+    // Keep the status line in sync with what's actually on the board.
+    if (myRank && myRank.ranked) {
+      lbStatus.textContent = `Your best: ${myRank.score} · Rank #${myRank.rank}`;
+    } else {
+      lbStatus.textContent = 'No score submitted yet.';
+    }
 
   } catch (e) {
     console.error("Leaderboard fetch failed:", e);
@@ -794,12 +823,19 @@ lbSubmitBtn.addEventListener('click', () => {
   submitScore(name, Math.floor(gameTime * 10 + player.playerLevel * 50));
 });
 
-// Auto-submit on game over
+// Auto-submit on game over. Uses the stored/synced name so the board
+// entry always matches the player's registered identity, and refreshes
+// the leaderboard afterwards regardless of whether it was a new PB.
 async function autoSubmitOnGameOver() {
   if (!settings.autoSubmit) return;
-  const name = usernameInput.value.trim() || 'Player';
+  const name =
+    (lbNameInput.value.trim() || usernameInput.value.trim() ||
+     localStorage.getItem('pokeSurvivor_username') || 'Player');
   const score = Math.floor(gameTime * 10 + player.playerLevel * 50);
   await submitScore(name, score);
+  // Ensure the board reflects the latest submission even if submitScore
+  // short-circuited (e.g. same score = not a PB).
+  await refreshLeaderboard();
 }
 
   // ---------- RESET ----------
